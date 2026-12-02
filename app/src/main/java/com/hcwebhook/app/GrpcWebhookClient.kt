@@ -201,7 +201,7 @@ object GrpcWebhookClient {
 
     private fun isRetryableIo(e: IOException): Boolean = when (e) {
         is SocketTimeoutException, is UnknownHostException -> true
-        is SSLException -> false
+        is SSLException -> !WebhookManager.isPermanentTlsFailure(e)
         else -> true
     }
 

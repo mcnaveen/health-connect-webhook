@@ -194,12 +194,29 @@ class WebhookManager(
         private const val INITIAL_RETRY_DELAY_MS = 1000L
         private const val MAX_PAYLOAD_CHARS = 8000
 
+        /**
+         * A bad certificate will not fix itself, so retrying is pointless. Other TLS failures
+         * (reset or closed handshake, no network route yet) are common right after a background
+         * start, e.g. a broadcast waking a closed app, and succeed on a later attempt.
+         */
+        internal fun isPermanentTlsFailure(exception: Throwable): Boolean {
+            var cause: Throwable? = exception
+            var depth = 0
+            while (cause != null && depth++ < 10) {
+                if (cause is java.security.cert.CertificateException ||
+                    cause is javax.net.ssl.SSLPeerUnverifiedException
+                ) return true
+                cause = cause.cause
+            }
+            return false
+        }
+
         internal fun isRetryableException(exception: IOException): Boolean {
             return when (exception) {
                 is HttpResponseException -> exception.statusCode >= 500
                 is SocketTimeoutException -> true
                 is UnknownHostException -> true
-                is SSLException -> false
+                is SSLException -> !isPermanentTlsFailure(exception)
                 is ProtocolException -> false
                 else -> true
             }
