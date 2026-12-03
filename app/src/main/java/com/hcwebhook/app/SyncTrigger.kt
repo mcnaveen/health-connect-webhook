@@ -1,11 +1,15 @@
 package com.hcwebhook.app
 
 import android.content.Context
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import java.util.concurrent.TimeUnit
 
 /**
  * One way in for syncs started outside the app: the Quick Settings tile, the home screen
@@ -32,6 +36,10 @@ object SyncTrigger {
         prefs.setLastTriggerTime(nowMs)
         val request = OneTimeWorkRequestBuilder<SyncWorker>()
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            // A broadcast can wake a closed app before the network is usable, which showed up as
+            // "Unable to resolve host". Wait for a connection; retry transient failures with backoff.
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .setInputData(workDataOf(SyncWorker.KEY_SYNC_TYPE to source))
             .build()
         // KEEP: a trigger while a triggered sync still runs does not start a second one.
