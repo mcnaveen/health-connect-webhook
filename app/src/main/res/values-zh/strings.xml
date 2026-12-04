@@ -325,6 +325,7 @@
     <string name="webhooks_data_types_desc">选择此Webhook接收的数据类型。默认情况下，它接收所有全局启用的类型。</string>
     <string name="webhooks_data_types_send_all">发送所有已启用的类型</string>
     <string name="webhooks_data_types_none_global">没有全局启用的数据类型。</string>
+    <string name="webhooks_toast_no_data_types">请至少选择一种数据类型，或发送所有已启用的类型。</string>
     <string name="webhooks_data_types_filter_count">已筛选 %1$d 种类型</string>
     <string name="webhooks_headers_tab_form">表单</string>
     <string name="webhooks_headers_tab_json">JSON</string>

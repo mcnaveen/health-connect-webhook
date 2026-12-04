@@ -698,7 +698,12 @@ fun WebhooksScreen(onOpenNotificationsSettings: () -> Unit = {}) {
                                 ).show()
                                 return@Button
                             }
-                            val newFilter = if (filterAll) null else selectedTypes.ifEmpty { null }
+                            // An empty filter must not save as null: null means "send all types".
+                            if (!filterAll && selectedTypes.isEmpty()) {
+                                Toast.makeText(context, context.getString(R.string.webhooks_toast_no_data_types), Toast.LENGTH_SHORT).show()
+                                return@Button
+                            }
+                            val newFilter = if (filterAll) null else selectedTypes
                             val list = webhookConfigs.toMutableList()
                             list[capturedIndex] = webhookConfigs[capturedIndex].copy(
                                 name = editName.trim(),
