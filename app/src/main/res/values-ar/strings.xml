@@ -187,6 +187,7 @@
     <string name="webhooks_data_types_desc">اختر أنواع البيانات التي يستقبلها هذا Webhook. افتراضيًا يستقبل جميع الأنواع المفعّلة عامًا.</string>
     <string name="webhooks_data_types_send_all">إرسال جميع الأنواع المفعّلة</string>
     <string name="webhooks_data_types_none_global">لا توجد أنواع بيانات مفعّلة عامًا.</string>
+    <string name="webhooks_toast_no_data_types">اختر نوع بيانات واحدًا على الأقل، أو فعّل \"إرسال جميع الأنواع المفعّلة\".</string>
     <string name="webhooks_data_types_filter_count">تمت تصفية %1$d نوع (أنواع)</string>
     <string name="webhooks_headers_tab_form">نموذج</string>
     <string name="webhooks_headers_tab_json">JSON</string>
