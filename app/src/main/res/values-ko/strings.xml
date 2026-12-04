@@ -325,6 +325,7 @@
     <string name="webhooks_data_types_desc">이 웹훅이 수신할 데이터 유형을 선택하세요. 기본적으로 전역으로 활성화된 모든 유형을 수신합니다.</string>
     <string name="webhooks_data_types_send_all">활성화된 모든 유형 보내기</string>
     <string name="webhooks_data_types_none_global">전역으로 활성화된 데이터 유형이 없습니다.</string>
+    <string name="webhooks_toast_no_data_types">데이터 유형을 하나 이상 선택하거나 활성화된 모든 유형을 전송하세요.</string>
     <string name="webhooks_data_types_filter_count">%1$d 유형 필터됨</string>
     <string name="webhooks_headers_tab_form">양식</string>
     <string name="webhooks_headers_tab_json">JSON</string>
