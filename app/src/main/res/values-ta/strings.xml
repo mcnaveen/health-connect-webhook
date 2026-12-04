@@ -325,6 +325,7 @@
     <string name="webhooks_data_types_desc">இந்த வெப்ஹுக் எந்த தரவு வகைகளை பெறும் என்று தேர்வு செய்யுங்கள். இயல்பாக, உலகளாவிய அளவில் இயக்கப்பட்ட அனைத்து வகைகளையும் பெறும்.</string>
     <string name="webhooks_data_types_send_all">இயக்கப்பட்ட அனைத்து வகைகளையும் அனுப்பு</string>
     <string name="webhooks_data_types_none_global">உலகளாவிய அளவில் எந்த தரவு வகைகளும் இயக்கப்படவில்லை.</string>
+    <string name="webhooks_toast_no_data_types">குறைந்தது ஒரு தரவு வகையைத் தேர்ந்தெடுக்கவும் அல்லது இயக்கப்பட்ட அனைத்து வகைகளையும் அனுப்பவும்.</string>
     <string name="webhooks_data_types_filter_count">%1$d வகை(கள்) வடிகட்டப்பட்டது</string>
     <string name="webhooks_headers_tab_form">படிவம்</string>
     <string name="webhooks_headers_tab_json">JSON</string>

@@ -57,7 +57,7 @@ class SyncWorker(
     private fun mapFailure(error: Throwable?): Result {
         return when (error) {
             is CancellationException -> throw error
-            is IOException -> if (WebhookManager.isRetryableException(error)) Result.retry() else Result.failure()
+            is IOException -> if (mayRetry(runAttemptCount) && WebhookManager.isRetryableException(error)) Result.retry() else Result.failure()
             else -> Result.failure()
         }
     }
@@ -65,5 +65,11 @@ class SyncWorker(
     companion object {
         const val KEY_SYNC_TYPE = "sync_type"
         private const val FOREGROUND_ID = 2002
+
+        /** A misconfigured webhook can look transient, so the retries must end. */
+        private const val MAX_RUN_ATTEMPTS = 5
+
+        /** [runAttemptCount] is 0 on the first run. */
+        internal fun mayRetry(runAttemptCount: Int): Boolean = runAttemptCount + 1 < MAX_RUN_ATTEMPTS
     }
 }

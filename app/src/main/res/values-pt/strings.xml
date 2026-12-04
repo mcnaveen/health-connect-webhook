@@ -325,6 +325,7 @@
     <string name="webhooks_data_types_desc">Escolha quais tipos de dados este webhook recebe. Por padrão, recebe todos os tipos habilitados globalmente.</string>
     <string name="webhooks_data_types_send_all">Enviar todos os tipos habilitados</string>
     <string name="webhooks_data_types_none_global">Nenhum tipo de dados está habilitado globalmente.</string>
+    <string name="webhooks_toast_no_data_types">Selecione pelo menos um tipo de dados ou envie todos os tipos habilitados.</string>
     <string name="webhooks_data_types_filter_count">%1$d tipo(s) filtrado(s)</string>
     <string name="webhooks_headers_tab_form">Formulário</string>
     <string name="webhooks_headers_tab_json">JSON</string>
