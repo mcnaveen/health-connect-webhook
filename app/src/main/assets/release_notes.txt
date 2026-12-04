@@ -1,3 +1,10 @@
+=== 1.9.34 2026-12-04
+- New: the app is available in Arabic.
+- Fixed: a sync from a broadcast, widget or tile could fail with "Unable to resolve host".
+- Fixed: a temporary TLS error stopped a sync. The app now tries again.
+- Fixed: a new trigger was lost while an earlier sync waited to try again.
+- Fixed: a webhook filter with no data type was saved as "send all". The app now shows a message.
+
 === 1.9.33 2026-11-26
 - New: choose when a webhook notifies you: all syncs, failures only, or failure + recovery.
 - Failure + recovery notifies once when a webhook starts to fail, and once when it works again.
