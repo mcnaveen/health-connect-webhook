@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         applicationId = "com.hcwebhook.app"
-        minSdk = 26
+        minSdk = 31
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
