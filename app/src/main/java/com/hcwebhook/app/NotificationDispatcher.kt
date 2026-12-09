@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
@@ -82,11 +81,9 @@ class NotificationDispatcher {
 
     private fun postLocalNotification(context: Context, title: String, message: String) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            nm.createNotificationChannel(
-                NotificationChannel(LOCAL_CHANNEL_ID, "Sync Notifications", NotificationManager.IMPORTANCE_DEFAULT)
-            )
-        }
+        nm.createNotificationChannel(
+            NotificationChannel(LOCAL_CHANNEL_ID, "Sync Notifications", NotificationManager.IMPORTANCE_DEFAULT)
+        )
         val intent = Intent(context, LogsActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }

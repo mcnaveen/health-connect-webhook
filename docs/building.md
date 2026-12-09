@@ -4,7 +4,7 @@
 
 - Android Studio (Arctic Fox or later)
 - JDK 17
-- Android SDK with API 26+
+- Android SDK with API 31+
 
 ## Build
 

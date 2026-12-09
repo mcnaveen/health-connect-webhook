@@ -88,7 +88,7 @@ class LocalHttpServerService : Service() {
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
                 )
             }
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> {
+            else -> {
                 // specialUse requires API 34+; older releases use dataSync for the same role.
                 startForeground(
                     NOTIFICATION_ID,
@@ -96,12 +96,10 @@ class LocalHttpServerService : Service() {
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
                 )
             }
-            else -> startForeground(NOTIFICATION_ID, notification)
         }
     }
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
             CHANNEL_ID,
             getString(R.string.local_http_server_notification_channel_name),

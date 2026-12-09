@@ -58,7 +58,7 @@ churn. Add app URL: `https://github.com/mcnaveen/health-connect-webhook`.
 
 ## Requirements
 
-- Android 8.0 (API 26) or higher
+- Android 12 (API 31) or higher
 - Google Health Connect installed and set up
 - Internet connection for webhook delivery
 

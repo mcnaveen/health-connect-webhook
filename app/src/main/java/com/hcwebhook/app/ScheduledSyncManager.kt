@@ -4,7 +4,6 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import java.util.Calendar
 
 /**
@@ -118,19 +117,11 @@ class ScheduledSyncManager(private val context: Context) {
      * Check if the app can schedule exact alarms (required on Android 12+)
      */
     fun canScheduleExactAlarms(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            alarmManager.canScheduleExactAlarms()
-        } else {
-            true // No permission required on older versions
-        }
+        return alarmManager.canScheduleExactAlarms()
     }
     
     private fun buildAlarmPendingIntent(intent: Intent, requestCode: Int): PendingIntent {
-        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        } else {
-            PendingIntent.FLAG_UPDATE_CURRENT
-        }
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         
         return PendingIntent.getBroadcast(
             context,

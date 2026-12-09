@@ -1,6 +1,5 @@
 package com.hcwebhook.app
 
-import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
@@ -22,7 +21,7 @@ class SyncTileService : TileService() {
         val tile = qsTile ?: return
         tile.label = getString(R.string.trigger_tile_label)
         tile.state = Tile.STATE_INACTIVE
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) tile.subtitle = subtitle
+        tile.subtitle = subtitle
         tile.updateTile()
     }
 }

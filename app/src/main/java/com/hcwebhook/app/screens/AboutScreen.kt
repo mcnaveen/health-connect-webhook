@@ -9,7 +9,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import android.os.Build
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Lock
@@ -123,16 +122,14 @@ fun AboutScreen(
 
             Group(title = stringResource(R.string.settings_section_app), modifier = Modifier.padding(top = 20.dp)) {
                 item { LanguageRow() }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    item {
-                        SwitchRow(
-                            icon = Icons.Filled.Palette,
-                            title = stringResource(R.string.settings_dynamic_color_title),
-                            summary = stringResource(R.string.settings_dynamic_color_desc),
-                            checked = AppearanceState.dynamicColor.value,
-                            onChange = { preferencesManager.setDynamicColor(it) },
-                        )
-                    }
+                item {
+                    SwitchRow(
+                        icon = Icons.Filled.Palette,
+                        title = stringResource(R.string.settings_dynamic_color_title),
+                        summary = stringResource(R.string.settings_dynamic_color_desc),
+                        checked = AppearanceState.dynamicColor.value,
+                        onChange = { preferencesManager.setDynamicColor(it) },
+                    )
                 }
                 item {
                     var appLock by remember { mutableStateOf(preferencesManager.isAppLockEnabled()) }
