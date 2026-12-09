@@ -1,3 +1,7 @@
+=== 1.9.35 2026-12-09
+- Changed: the app now needs Android 12 (API 31) or higher.
+- Fixed: small bugs and general improvements.
+
 === 1.9.34 2026-12-04
 - New: the app is available in Arabic.
 - Fixed: a sync from a broadcast, widget or tile could fail with "Unable to resolve host".
