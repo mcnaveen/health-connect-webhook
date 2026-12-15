@@ -106,7 +106,7 @@ class SyncManager(private val context: Context) {
         }
     }
 
-    suspend fun performSync(timeRangeDays: Int? = null, start: Instant? = null, end: Instant? = null, syncType: String = "auto", targetWebhooks: List<WebhookConfig>? = null): Result<SyncResult> = withContext(Dispatchers.IO) {
+    suspend fun performSync(timeRangeDays: Int? = null, start: Instant? = null, end: Instant? = null, syncType: String = "auto", targetWebhooks: List<WebhookConfig>? = null, onlyTypes: Set<HealthDataType>? = null): Result<SyncResult> = withContext(Dispatchers.IO) {
         /*
         Supports two modes:
         - timeRangeDays: the amount of days in the past to sync.
@@ -127,9 +127,14 @@ class SyncManager(private val context: Context) {
             outbox.keepOnly(webhookConfigs.map { it.url })
             val outboxClear = enabledWebhookConfigs.associateWith { drainOutbox(it) }
 
-            val enabledTypes = preferencesManager.getEnabledDataTypes()
+            // onlyTypes narrows the sync (intent API). It never adds a type the user left off.
+            val enabledTypes = preferencesManager.getEnabledDataTypes().let { enabled ->
+                if (onlyTypes == null) enabled else enabled.filterTo(mutableSetOf()) { it in onlyTypes }
+            }
             if (enabledTypes.isEmpty()) {
-                return@withContext Result.failure(Exception("No data types enabled"))
+                return@withContext Result.failure(
+                    Exception(if (onlyTypes == null) "No data types enabled" else "None of the requested data types is enabled")
+                )
             }
 
             // Keep incremental sync only for default mode.

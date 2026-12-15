@@ -35,8 +35,31 @@ a minute of the last accepted one is ignored (the tile says "Try again in a minu
   - MacroDroid: **Send Intent** with the same action and package, target **Broadcast**.
   - adb: `adb shell am broadcast -a com.hcwebhook.app.ACTION_SYNC -p com.hcwebhook.app`
 
-  The package is required: Android does not deliver the broadcast without it. The
-  intent carries no settings; it only starts a sync.
+  The package is required: Android does not deliver the broadcast without it.
+
+  **Choose data types.** Add the string extra `types` with a comma list to sync only
+  those types. Without it, all enabled types sync. Names are the type names in lower
+  case, for example `steps`, `sleep`, `heart_rate`, `heart_rate_variability`,
+  `active_calories`, `weight`, `blood_pressure`, `exercise`. The filter only narrows:
+  a type that you did not enable in the app is never synced. Unknown names are
+  ignored. If no name is known, the intent is ignored and the limit does not start.
+
+  - adb: `adb shell am broadcast -a com.hcwebhook.app.ACTION_SYNC -p com.hcwebhook.app --es types steps,heart_rate`
+  - Tasker: **Send Intent**, add Extra `types:steps,heart_rate`.
+  - MacroDroid: **Send Intent**, add Extra `types` = `steps,heart_rate` (type String).
+
+  Recipes (let the automation app own the schedule):
+
+  | Goal | Trigger | `types` |
+  | --- | --- | --- |
+  | Sleep after wake-up | Alarm dismissed / morning time | `sleep,heart_rate_variability,resting_heart_rate` |
+  | Steps each hour | Time, every hour | `steps,distance,active_calories` |
+  | Weight after weigh-in | Scale app closes | `weight,body_fat` |
+  | Workout summary | Workout app closes | `exercise,heart_rate` |
+
+  Each type keeps its own last-sync point, so a filtered sync never skips data of the
+  other types. The one-minute limit applies to all intents, so two intents for
+  different types need more than a minute between them (or use one intent with both).
 
 ## Supported health apps
 

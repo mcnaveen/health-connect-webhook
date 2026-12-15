@@ -46,4 +46,24 @@ class SyncTriggerTest {
         assertTrue(SyncWorker.mayRetry(3))
         assertFalse(SyncWorker.mayRetry(4))
     }
+
+    @Test
+    fun parseTypes_missingOrBlank_meansNoFilter() {
+        assertEquals(null, SyncTrigger.parseTypes(null))
+        assertEquals(null, SyncTrigger.parseTypes("  "))
+    }
+
+    @Test
+    fun parseTypes_acceptsCaseAndSeparatorVariants() {
+        assertEquals(
+            listOf(HealthDataType.STEPS, HealthDataType.HEART_RATE),
+            SyncTrigger.parseTypes("steps, Heart-Rate,steps"),
+        )
+    }
+
+    @Test
+    fun parseTypes_unknownNamesAreDropped() {
+        assertEquals(listOf(HealthDataType.SLEEP), SyncTrigger.parseTypes("sleep,nope"))
+        assertEquals(emptyList<HealthDataType>(), SyncTrigger.parseTypes("nope"))
+    }
 }

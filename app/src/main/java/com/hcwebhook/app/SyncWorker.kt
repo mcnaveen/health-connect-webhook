@@ -21,7 +21,10 @@ class SyncWorker(
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
             val syncType = inputData.getString(KEY_SYNC_TYPE) ?: "auto"
-            val syncResult = syncManager.performSync(syncType = syncType)
+            val syncResult = syncManager.performSync(
+                syncType = syncType,
+                onlyTypes = inputData.getStringArray(KEY_TYPES)?.let { names -> names.mapNotNull(SyncTrigger::parseType).toSet() },
+            )
             if (syncResult.isSuccess) {
                 Result.success()
             } else {
@@ -59,6 +62,7 @@ class SyncWorker(
 
     companion object {
         const val KEY_SYNC_TYPE = "sync_type"
+        const val KEY_TYPES = "types"
         private const val FOREGROUND_ID = 2002
 
         /** A misconfigured webhook can look transient, so the retries must end. */
