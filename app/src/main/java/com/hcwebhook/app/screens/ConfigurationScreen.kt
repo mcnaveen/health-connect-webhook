@@ -114,6 +114,19 @@ fun ConfigurationScreen(
     val feedbackSuccessMessage = stringResource(R.string.feedback_success)
     val scope = rememberCoroutineScope()
 
+    var lastSyncTime by remember { mutableStateOf(preferencesManager.getLastSyncTime()) }
+    var lastSyncSummary by remember { mutableStateOf(preferencesManager.getLastSyncSummary()) }
+    // Bumped to read the delivery logs again: a failed sync does not move lastSyncTime.
+    var logsRefresh by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(30_000)
+            lastSyncTime = preferencesManager.getLastSyncTime()
+            lastSyncSummary = preferencesManager.getLastSyncSummary()
+            logsRefresh++
+        }
+    }
+
     // Re-check battery optimization status every time the user returns to the app
     // (e.g. after granting the exemption in the system dialog).
     DisposableEffect(activity) {
@@ -122,6 +135,10 @@ fun ConfigurationScreen(
                 val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
                 isBatteryOptimized = !pm.isIgnoringBatteryOptimizations(context.packageName)
                 showWeeklyFeedbackPrompt = preferencesManager.shouldShowWeeklyFeedbackPrompt()
+                // A background sync may have run while the app was away, failed ones included.
+                lastSyncTime = preferencesManager.getLastSyncTime()
+                lastSyncSummary = preferencesManager.getLastSyncSummary()
+                logsRefresh++
             }
         }
         activity.lifecycle.addObserver(observer)
@@ -133,8 +150,6 @@ fun ConfigurationScreen(
         showWeeklyFeedbackPrompt = preferencesManager.shouldShowWeeklyFeedbackPrompt()
     }
 
-    var lastSyncTime by remember { mutableStateOf(preferencesManager.getLastSyncTime()) }
-    var lastSyncSummary by remember { mutableStateOf(preferencesManager.getLastSyncSummary()) }
     val isLocalHttpEnabled = preferencesManager.isLocalTcpEnabled()
 
     val localHttpPort = preferencesManager.getLocalTcpPort()
@@ -154,7 +169,7 @@ fun ConfigurationScreen(
 
     val webhookCount = remember { preferencesManager.getWebhookConfigs().count { it.isEnabled } }
     var showScheduleSheet by remember { mutableStateOf(false) }
-    val logsLast24h = remember(lastSyncTime) {
+    val logsLast24h = remember(lastSyncTime, logsRefresh) {
         val cutoff = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
         preferencesManager.getWebhookLogs().filter { it.timestamp >= cutoff && it.syncType != "test" }
     }
