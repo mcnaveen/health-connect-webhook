@@ -1344,34 +1344,33 @@ class HealthConnectManager(private val context: Context) {
         // Slice edges are bucket edges, so no bucket is split across two slices.
         val bucketSeconds = if (downsampleMinutes > 0) downsampleMinutes.toLong() * 60L else 1L
         val sliceSeconds = (HEART_RATE_SLICE_SECONDS / bucketSeconds).coerceAtLeast(1L) * bucketSeconds
-        val result = mutableListOf<HeartRateData>()
-        var sliceStart = startTime
-        while (sliceStart.isBefore(endTime)) {
-            val nextEdge = Instant.ofEpochSecond((sliceStart.epochSecond / sliceSeconds + 1) * sliceSeconds)
-            val sliceEnd = minOf(nextEdge, endTime)
-            result += readHeartRateSlice(sliceStart, sliceEnd, lastSync, downsampleMinutes, changed)
-            sliceStart = sliceEnd
-        }
-        return result
+        return readSeriesInSlices(
+            startTime = startTime,
+            endTime = endTime,
+            sliceSeconds = sliceSeconds,
+            read = { sliceStart, sliceEnd -> readHeartRateRecords(sliceStart, sliceEnd) },
+            timeOf = { it.first },
+            reduce = { reduceHeartRate(it, lastSync, downsampleMinutes, changed) },
+        )
     }
 
-    private suspend fun readHeartRateSlice(
+    private suspend fun readHeartRateRecords(
         startTime: Instant,
         endTime: Instant,
+    ): List<SeriesRecord<Triple<Instant, Long, RecordMetadata>>> {
+        val request = ReadRecordsRequest(recordType = HeartRateRecord::class, timeRangeFilter = TimeRangeFilter.between(startTime, endTime))
+        return readAllRecords(request).map { record ->
+            val metadata = record.toRecordMetadata(startZoneOffset = record.startZoneOffset, endZoneOffset = record.endZoneOffset)
+            SeriesRecord(record.metadata.id, record.samples.map { Triple(it.time, it.beatsPerMinute, metadata) })
+        }
+    }
+
+    private fun reduceHeartRate(
+        samples: List<Triple<Instant, Long, RecordMetadata>>,
         lastSync: Instant?,
         downsampleMinutes: Int,
         changed: ChangedRecords,
     ): List<HeartRateData> {
-        val request = ReadRecordsRequest(recordType = HeartRateRecord::class, timeRangeFilter = TimeRangeFilter.between(startTime, endTime))
-        val response = readAllRecords(request)
-        // A series record can overlap two slices; keep only this slice's samples so none repeat.
-        val samples = response.flatMap { record ->
-            val metadata = record.toRecordMetadata(startZoneOffset = record.startZoneOffset, endZoneOffset = record.endZoneOffset)
-            record.samples
-                .filter { !it.time.isBefore(startTime) && it.time.isBefore(endTime) }
-                .map { Triple(it.time, it.beatsPerMinute, metadata) }
-        }
-
         if (downsampleMinutes <= 0) {
             return samples.filter { changed.keeps(lastSync, it.first, it.third.id) }.map { (time, bpm, metadata) ->
                 HeartRateData(bpm = bpm, time = time, metadata = metadata)
