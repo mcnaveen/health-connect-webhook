@@ -1,3 +1,11 @@
+=== 1.9.39 2026-12-15
+- New: saved automations. Make a named automation with data types, webhooks and a time range. Other apps start it by name, and the plugin shows the saved list.
+- New: a new automation editor with a summary, an optional name, and Today and Yesterday time ranges.
+- New: the sync intent can pick which webhooks get the data.
+- New: other apps can listen for the result of each sync. This is off by default and sends no health data.
+- New: Logs has an Automation tab. It shows what started each run and the raw extras.
+- Fixed: a sync for only some webhooks no longer moves the sync position for the other webhooks.
+
 === 1.9.38 2026-12-15
 - New: Tasker, MacroDroid and adb can now sync a time range. Use days, or start and end dates, in the sync intent.
 - New: the Automation screen and the Tasker/MacroDroid plugin have a simple time range picker.
