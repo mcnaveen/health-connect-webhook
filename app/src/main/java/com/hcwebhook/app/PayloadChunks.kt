@@ -102,3 +102,35 @@ internal fun HealthData.withoutDeletionsOfPresentRecords(): HealthData {
     val present = PARTS.flatMapTo(HashSet()) { it.ids(this) }
     return copy(deleted = deleted.filterNot { it.id in present })
 }
+
+/** Outcome of [deliverSplittingOnTooLarge]: the last result and the parts that did not go out. */
+internal class SplitDelivery(val result: Result<Unit>, val unsent: List<HealthData>)
+
+internal const val HTTP_PAYLOAD_TOO_LARGE = 413
+
+/**
+ * Sends [parts] in order through [send]. When the receiver answers HTTP 413 for a part with more
+ * than one item, that part is split in two and both halves are sent instead. Stops at the first
+ * other failure; [SplitDelivery.unsent] then holds that part and all after it, so smaller pieces
+ * are what a retry or the outbox gets.
+ */
+internal suspend fun deliverSplittingOnTooLarge(
+    parts: List<HealthData>,
+    send: suspend (HealthData) -> Result<Unit>,
+): SplitDelivery {
+    val pending = parts.toMutableList()
+    var result: Result<Unit> = Result.success(Unit)
+    while (pending.isNotEmpty()) {
+        val part = pending[0]
+        result = send(part)
+        val failure = result.exceptionOrNull()
+        if (failure is HttpResponseException && failure.statusCode == HTTP_PAYLOAD_TOO_LARGE && part.itemCount() > 1) {
+            pending.removeAt(0)
+            pending.addAll(0, part.chunked((part.itemCount() + 1) / 2))
+            continue
+        }
+        if (result.isFailure) return SplitDelivery(result, pending.toList())
+        pending.removeAt(0)
+    }
+    return SplitDelivery(result, emptyList())
+}
