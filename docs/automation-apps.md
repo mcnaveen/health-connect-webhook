@@ -79,6 +79,7 @@ context.sendBroadcast(
     Intent("com.hcwebhook.app.ACTION_SYNC")
         .setPackage("com.hcwebhook.app")          // required
         .putExtra("types", "steps,heart_rate")    // optional
+        .putExtra("days", 7)                      // optional: last 7 days
 )
 ```
 
@@ -88,6 +89,18 @@ context.sendBroadcast(
 - A type that the user did not enable in HC Webhook is never synced.
 - Unknown names are ignored. If no name is known, the whole intent is ignored.
 - Without `setPackage`, Android drops the broadcast.
+
+### Time range (optional)
+
+Without a range, the sync sends only new data since the last sync. Use a range to backfill.
+
+- `days`: last N days, 1 to 365.
+- `start`: ISO-8601 instant, date (`2026-12-01`, local midnight) or epoch milliseconds.
+- `end`: same formats. Needs `start`. Missing: now. A date means the end of that day.
+- `start` wins over `days`. A bad value ignores the whole intent, so a typo never starts a full sync.
+- A range sends the whole window each time and does not move the sync position. Do not use it
+  for a routine run: the same data goes out again.
+- Number extras can be int or string.
 
 ### Type names
 

@@ -42,6 +42,9 @@ read data. One trigger is accepted per minute. The user can turn this off in
 | Action | `com.hcwebhook.app.ACTION_SYNC` |
 | Package | `com.hcwebhook.app` (required; Android drops the broadcast without it) |
 | Extra `types` | optional string, comma list of type names. Missing: all enabled types |
+| Extra `days` | optional, last N days (1 to 365). Int or string |
+| Extra `start` | optional, ISO-8601 instant, `YYYY-MM-DD` or epoch ms. Wins over `days` |
+| Extra `end` | optional, needs `start`. Missing: now. A date means the end of that day |
 
 ```kotlin
 context.sendBroadcast(
@@ -57,13 +60,16 @@ adb shell am broadcast -a com.hcwebhook.app.ACTION_SYNC -p com.hcwebhook.app --e
 
 Rules: names are not case-sensitive, and `-` or a space works like `_`. A type the user did
 not enable in the app is never synced. Unknown names are ignored. If no name is known, the
-whole intent is ignored. The app gives no result back; read the delivery on your webhook.
+whole intent is ignored. A range (`days`, or `start` and `end`) reads the whole window and
+does not move the sync position; a bad range value ignores the intent. The app gives no result back; read the delivery on your webhook.
 
 **Tasker plugin (Locale format).** Apps that support Locale/Tasker action plugins show
 HC Webhook as an action with a type picker. Setup action
 `com.twofortyfouram.locale.intent.action.EDIT_SETTING`, fire action
 `com.twofortyfouram.locale.intent.action.FIRE_SETTING`, bundle key
-`com.hcwebhook.app.extra.TYPES` (string, same format as `types`).
+`com.hcwebhook.app.extra.TYPES` (string, same format as `types`). Range keys, all strings: `com.hcwebhook.app.extra.DAYS`,
+`com.hcwebhook.app.extra.START`, `com.hcwebhook.app.extra.END`. The picker has three modes:
+since last sync, last days, dates.
 
 Building an automation app? See the guide "Build an automation app that works with HC Webhook" (automation-apps.md).
 

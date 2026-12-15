@@ -24,6 +24,8 @@ import com.hcwebhook.app.HealthDataType
 import com.hcwebhook.app.PreferencesManager
 import com.hcwebhook.app.R
 import com.hcwebhook.app.SyncTrigger
+import com.hcwebhook.app.SyncWindow
+import com.hcwebhook.app.WindowResult
 import com.hcwebhook.app.ui.SwitchRow
 
 private enum class Target { ADB, TASKER, MACRODROID }
@@ -38,21 +40,23 @@ fun AutomationScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val enabled = remember { PreferencesManager(context).getEnabledDataTypes().sortedBy { it.ordinal } }
     var selected by remember { mutableStateOf(emptySet<HealthDataType>()) }
+    var range by remember { mutableStateOf(RangeChoice()) }
     var target by remember { mutableStateOf(Target.ADB) }
     var allowed by remember { mutableStateOf(PreferencesManager(context).isExternalTriggerAllowed()) }
 
     val chosen = selected.sortedBy { it.ordinal }
     val extra = SyncTrigger.typesExtra(chosen)
+    val window = range.extras()
     val packageName = context.packageName
 
     // What the user copies, and what they see. Fields for Tasker and MacroDroid copy one per line.
     val copyText = when (target) {
-        Target.ADB -> SyncTrigger.adbCommand(packageName, chosen)
+        Target.ADB -> SyncTrigger.adbCommand(packageName, chosen, window)
         else -> listOfNotNull(
             SyncTrigger.ACTION_SYNC,
             packageName,
             extra?.let { "${SyncTrigger.EXTRA_TYPES}:$it" },
-        ).joinToString("\n")
+        ).plus(window.map { (key, value) -> "$key:$value" }).joinToString("\n")
     }
 
     Scaffold(
@@ -108,7 +112,12 @@ fun AutomationScreen(onBack: () -> Unit) {
             Hint(stringResource(R.string.automation_pick_hint))
             TypeSelector(enabled, selected, onChange = { selected = it })
 
-            // 2. Copy the intent
+            // 2. Time range
+            Spacer(Modifier.height(8.dp))
+            Step(stringResource(R.string.automation_step_range))
+            RangeSelector(range, onChange = { range = it })
+
+            // 3. Copy the intent
             Spacer(Modifier.height(8.dp))
             Step(stringResource(R.string.automation_step_copy))
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -142,10 +151,12 @@ fun AutomationScreen(onBack: () -> Unit) {
                         Field(stringResource(R.string.automation_field_action), SyncTrigger.ACTION_SYNC)
                         Field(stringResource(R.string.automation_field_package), packageName)
                         Field(stringResource(R.string.automation_field_target), stringResource(R.string.automation_target_value))
-                        Field(
-                            stringResource(R.string.automation_field_extra),
-                            extra?.let { "${SyncTrigger.EXTRA_TYPES} = $it" } ?: stringResource(R.string.automation_extra_none),
-                        )
+                        val extras = listOfNotNull(extra?.let { SyncTrigger.EXTRA_TYPES to it }) + window.toList()
+                        if (extras.isEmpty()) {
+                            Field(stringResource(R.string.automation_field_extra), stringResource(R.string.automation_extra_none))
+                        } else {
+                            extras.forEach { (key, value) -> Field(stringResource(R.string.automation_field_extra), "$key = $value") }
+                        }
                     }
                 }
             }
@@ -158,13 +169,14 @@ fun AutomationScreen(onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.automation_copy)) }
 
-            // 3. Test it
+            // 4. Test it
             Spacer(Modifier.height(8.dp))
             Step(stringResource(R.string.automation_step_test))
             Hint(stringResource(R.string.automation_test_hint))
             OutlinedButton(
+                enabled = range.isComplete,
                 onClick = {
-                    val started = SyncTrigger.request(context, "intent", types = chosen.ifEmpty { null })
+                    val started = SyncTrigger.request(context, "intent", types = chosen.ifEmpty { null }, window = testWindow(range))
                     Toast.makeText(
                         context,
                         context.getString(if (started) R.string.automation_test_started else R.string.automation_test_limit),
@@ -307,3 +319,10 @@ private fun Field(label: String, value: String) {
         Mono(value)
     }
 }
+
+/** The window the test button sends: the same as the copied intent. */
+private fun testWindow(range: RangeChoice): SyncWindow? =
+    when (val result = SyncTrigger.parseWindow(range.extras()[SyncTrigger.EXTRA_DAYS], range.extras()[SyncTrigger.EXTRA_START], range.extras()[SyncTrigger.EXTRA_END])) {
+        is WindowResult.Valid -> result.window
+        else -> null
+    }

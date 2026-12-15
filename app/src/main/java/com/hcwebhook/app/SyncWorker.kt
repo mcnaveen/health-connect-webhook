@@ -10,6 +10,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.time.Instant
 
 class SyncWorker(
     appContext: Context,
@@ -23,6 +24,9 @@ class SyncWorker(
             val syncType = inputData.getString(KEY_SYNC_TYPE) ?: "auto"
             val syncResult = syncManager.performSync(
                 syncType = syncType,
+                timeRangeDays = inputData.getInt(KEY_DAYS, 0).takeIf { it > 0 },
+                start = inputData.getLong(KEY_START_MS, -1L).takeIf { it >= 0 }?.let(Instant::ofEpochMilli),
+                end = inputData.getLong(KEY_END_MS, -1L).takeIf { it >= 0 }?.let(Instant::ofEpochMilli),
                 onlyTypes = inputData.getStringArray(KEY_TYPES)?.let { names -> names.mapNotNull(SyncTrigger::parseType).toSet() },
             )
             if (syncResult.isSuccess) {
@@ -63,6 +67,9 @@ class SyncWorker(
     companion object {
         const val KEY_SYNC_TYPE = "sync_type"
         const val KEY_TYPES = "types"
+        const val KEY_DAYS = "days"
+        const val KEY_START_MS = "start_ms"
+        const val KEY_END_MS = "end_ms"
         private const val FOREGROUND_ID = 2002
 
         /** A misconfigured webhook can look transient, so the retries must end. */
