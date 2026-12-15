@@ -46,7 +46,7 @@ a minute of the last accepted one is ignored (the tile says "Try again in a minu
   ignored. If no name is known, the intent is ignored and the limit does not start.
 
   **Plugin (no typing).** HC Webhook is also an action plugin in the Locale format.
-  In Tasker: **Action → Plugin → HC Webhook: sync data**, then tap the pencil to pick the
+  In Tasker: **Action → Plugin → HC Webhook**, then tap the pencil next to Configuration to pick the
   types. In MacroDroid, use the Tasker/Locale plugin action and choose HC Webhook. The
   plugin runs the same sync and shares the one-minute limit.
 
