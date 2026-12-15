@@ -523,10 +523,11 @@
     <string name="webhooks_notify_failures_hint">Notify after every failed sync.</string>
     <string name="webhooks_notify_recovery_hint">Notify when sync fails. Notify again when it works.</string>
     <string name="automation_title">Automation</string>
-    <string name="automation_desc">Pick data types and copy a ready intent for Tasker, MacroDroid or adb</string>
+    <string name="automation_desc">Run syncs from Tasker, MacroDroid or adb</string>
     <string name="automation_no_types">No data types are enabled. Enable some first, then come back.</string>
     <string name="automation_step_pick">1. Pick data</string>
     <string name="automation_step_copy">2. Copy the intent</string>
+    <string name="automation_step_access">Access</string>
     <string name="automation_step_test">3. Test it</string>
     <string name="automation_summary_all">Syncs all %1$d enabled types</string>
     <string name="automation_summary_some">Syncs only: %1$s</string>
@@ -558,7 +559,6 @@
     <string name="plugin_blurb_all">All enabled types</string>
     <string name="external_trigger_title">Allow other apps</string>
     <string name="external_trigger_desc">Tasker, MacroDroid and more</string>
-    <string name="automation_blocked">"Allow other apps" is off in Settings. Test sync still works.</string>
 </resources>
 
 

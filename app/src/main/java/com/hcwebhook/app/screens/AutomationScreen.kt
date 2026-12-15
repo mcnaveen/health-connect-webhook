@@ -24,6 +24,7 @@ import com.hcwebhook.app.HealthDataType
 import com.hcwebhook.app.PreferencesManager
 import com.hcwebhook.app.R
 import com.hcwebhook.app.SyncTrigger
+import com.hcwebhook.app.ui.SwitchRow
 
 private enum class Target { ADB, TASKER, MACRODROID }
 
@@ -81,15 +82,8 @@ fun AutomationScreen(onBack: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                AccessCard()
                 return@Column
-            }
-
-            if (!remember { PreferencesManager(context).isExternalTriggerAllowed() }) {
-                Text(
-                    stringResource(R.string.automation_blocked),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
             }
 
             // 1. Pick data
@@ -162,7 +156,27 @@ fun AutomationScreen(onBack: () -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.automation_test)) }
+
+            // Access
+            Spacer(Modifier.height(8.dp))
+            AccessCard()
         }
+    }
+}
+
+/** The switch that lets other apps start a sync. Same card shape as the type picker row. */
+@Composable
+private fun AccessCard() {
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(PreferencesManager(context).isExternalTriggerAllowed()) }
+    Step(stringResource(R.string.automation_step_access))
+    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+        SwitchRow(
+            title = stringResource(R.string.external_trigger_title),
+            summary = stringResource(R.string.external_trigger_desc),
+            checked = allowed,
+            onChange = { allowed = it; PreferencesManager(context).setExternalTriggerAllowed(it) },
+        )
     }
 }
 

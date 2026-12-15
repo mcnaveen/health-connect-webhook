@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Lock
@@ -130,16 +129,6 @@ fun AboutScreen(
                     )
                 }
                 item { TimestampStyleRow(preferencesManager) }
-                item {
-                    var allowed by remember { mutableStateOf(preferencesManager.isExternalTriggerAllowed()) }
-                    SwitchRow(
-                        icon = Icons.Filled.Apps,
-                        title = stringResource(R.string.external_trigger_title),
-                        summary = stringResource(R.string.external_trigger_desc),
-                        checked = allowed,
-                        onChange = { allowed = it; preferencesManager.setExternalTriggerAllowed(it) },
-                    )
-                }
             }
 
             Group(title = stringResource(R.string.settings_section_app), modifier = Modifier.padding(top = 20.dp)) {
