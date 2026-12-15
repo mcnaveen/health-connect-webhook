@@ -56,7 +56,7 @@ object Widgets {
     internal fun syncIntent(context: Context, source: String): PendingIntent = PendingIntent.getBroadcast(
         context,
         source.hashCode(),
-        Intent(context, SyncTriggerReceiver::class.java).apply {
+        Intent(context, WidgetSyncReceiver::class.java).apply {
             action = SyncTrigger.ACTION_SYNC
             putExtra(SyncTrigger.EXTRA_SOURCE, source)
         },

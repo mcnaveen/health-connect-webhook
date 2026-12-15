@@ -24,6 +24,8 @@ object SyncTrigger {
     /** Broadcast action. Send it to this app's package; Android does not deliver it otherwise. */
     const val ACTION_SYNC = "com.hcwebhook.app.ACTION_SYNC"
     const val EXTRA_SOURCE = "source"
+    /** Optional comma list of data type names, e.g. "steps,heart_rate". Missing: all enabled types. */
+    const val EXTRA_TYPES = "types"
     const val MIN_INTERVAL_MS = 60_000L
     private const val WORK_NAME = "triggered_sync"
 
@@ -37,6 +39,31 @@ object SyncTrigger {
      */
     internal fun policyFor(states: List<WorkInfo.State>): ExistingWorkPolicy =
         if (WorkInfo.State.RUNNING in states) ExistingWorkPolicy.KEEP else ExistingWorkPolicy.REPLACE
+
+    /** "heart_rate", "HEART-RATE" and " heart rate " all name HEART_RATE. Unknown: null. */
+    internal fun parseType(name: String): HealthDataType? {
+        val key = name.trim().uppercase().replace('-', '_').replace(' ', '_')
+        return HealthDataType.entries.firstOrNull { it.name == key }
+    }
+
+    /** Null: no filter. Empty list: the extra was set, but no name is known, so nothing syncs. */
+    internal fun parseTypes(raw: String?): List<HealthDataType>? {
+        if (raw == null || raw.isBlank()) return null
+        return raw.split(',').filter { it.isNotBlank() }.mapNotNull(::parseType).distinct()
+    }
+
+    /** The name of a type in the intent API, e.g. "heart_rate". The app shows it, so nobody guesses. */
+    fun apiName(type: HealthDataType): String = type.name.lowercase()
+
+    /** Value for the "types" extra. Empty selection: null, the extra is left out and all enabled types sync. */
+    fun typesExtra(types: Collection<HealthDataType>): String? =
+        types.map(::apiName).sorted().joinToString(",").ifEmpty { null }
+
+    fun adbCommand(packageName: String, types: Collection<HealthDataType>): String =
+        buildString {
+            append("adb shell am broadcast -a $ACTION_SYNC -p $packageName")
+            typesExtra(types)?.let { append(" --es $EXTRA_TYPES $it") }
+        }
 
     private fun isLoopback(url: String): Boolean {
         // A gRPC target may be a bare host:port, which needs "//" to parse.
@@ -72,7 +99,12 @@ object SyncTrigger {
         !hasUsableNetwork && webhookUrls.any { !isLoopback(it) }
 
     /** Starts a sync. Returns false, and does nothing, when the last trigger was under a minute ago. */
-    fun request(context: Context, source: String, nowMs: Long = System.currentTimeMillis()): Boolean {
+    fun request(
+        context: Context,
+        source: String,
+        nowMs: Long = System.currentTimeMillis(),
+        types: List<HealthDataType>? = null,
+    ): Boolean {
         val prefs = PreferencesManager(context)
         if (!allows(prefs.getLastTriggerTime(), nowMs)) return false
         prefs.setLastTriggerTime(nowMs)
@@ -84,7 +116,10 @@ object SyncTrigger {
         val request = OneTimeWorkRequestBuilder<SyncWorker>()
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .setConstraints(constraints.build())
-            .setInputData(workDataOf(SyncWorker.KEY_SYNC_TYPE to source))
+            .setInputData(
+                if (types == null) workDataOf(SyncWorker.KEY_SYNC_TYPE to source)
+                else workDataOf(SyncWorker.KEY_SYNC_TYPE to source, SyncWorker.KEY_TYPES to types.map { it.name }.toTypedArray())
+            )
             .build()
         val workManager = WorkManager.getInstance(context)
         val states = runCatching { workManager.getWorkInfosForUniqueWork(WORK_NAME).get().map { it.state } }

@@ -29,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.Checklist
@@ -85,6 +86,7 @@ fun ConfigurationScreen(
     onOpenDashboard: () -> Unit = {},
     onOpenDataTypes: () -> Unit = {},
     onOpenIntegrations: () -> Unit = {},
+    onOpenAutomation: () -> Unit = {},
     @Suppress("UNUSED_PARAMETER")
     onPermissionsUpdated: (Boolean, Set<String>) -> Unit = { _, _ -> }
 ) {
@@ -335,6 +337,15 @@ fun ConfigurationScreen(
                         icon = Icons.Filled.Hub,
                         chevron = true,
                         onClick = onOpenIntegrations,
+                    )
+                }
+                item {
+                    SettingRow(
+                        title = stringResource(R.string.automation_title),
+                        summary = stringResource(R.string.automation_desc),
+                        icon = Icons.Filled.Bolt,
+                        chevron = true,
+                        onClick = onOpenAutomation,
                     )
                 }
             }

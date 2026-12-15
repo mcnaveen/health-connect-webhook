@@ -122,6 +122,29 @@
 
         <!-- Scheduled Sync Receiver -->
         <!-- Tasker / MacroDroid / adb: broadcast com.hcwebhook.app.ACTION_SYNC to this package. -->
+        <!-- Tasker / MacroDroid action plugin (Locale plugin format). -->
+        <activity
+            android:name=".TaskerEditActivity"
+            android:exported="true"
+            android:label="@string/plugin_label"
+            android:icon="@mipmap/ic_launcher"
+            android:theme="@style/Theme.HCWebhook">
+            <intent-filter>
+                <action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name=".TaskerFireReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.twofortyfouram.locale.intent.action.FIRE_SETTING" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".WidgetSyncReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".SyncTriggerReceiver"
             android:exported="true">

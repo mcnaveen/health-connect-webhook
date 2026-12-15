@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Lock
 import com.hcwebhook.app.AppLock
@@ -59,6 +60,7 @@ fun AboutScreen(
     onOpenNotificationsSettings: () -> Unit = {},
     onOpenSettingsBackup: () -> Unit = {},
     onOpenChangelog: () -> Unit = {},
+    onOpenAutomation: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val preferencesManager = remember { PreferencesManager(context) }
@@ -95,6 +97,15 @@ fun AboutScreen(
                 modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 12.dp),
             )
             Group(title = stringResource(R.string.settings_section_sync)) {
+                item {
+                    SettingRow(
+                        icon = Icons.Filled.Bolt,
+                        title = stringResource(R.string.automation_title),
+                        summary = stringResource(R.string.automation_desc),
+                        chevron = true,
+                        onClick = onOpenAutomation,
+                    )
+                }
                 item {
                     SettingRow(
                         icon = Icons.Filled.Hub,
