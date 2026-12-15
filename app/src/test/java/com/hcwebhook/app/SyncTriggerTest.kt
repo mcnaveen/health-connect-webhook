@@ -93,4 +93,60 @@ class SyncTriggerTest {
         assertEquals("Steps, Sleep", TaskerPlugin.blurb(listOf("Steps", "Sleep"), "All"))
         assertEquals("All", TaskerPlugin.blurb(emptyList(), "All"))
     }
+
+    private val zone = java.time.ZoneOffset.UTC
+    private val now = java.time.Instant.parse("2026-12-15T12:00:00Z")
+
+    private fun window(days: String? = null, start: String? = null, end: String? = null) =
+        SyncTrigger.parseWindow(days, start, end, zone, now)
+
+    @Test
+    fun window_noExtras_isNone() {
+        assertEquals(WindowResult.None, window())
+        assertEquals(WindowResult.None, window(days = " "))
+    }
+
+    @Test
+    fun window_days_parsesWithinLimit() {
+        assertEquals(WindowResult.Valid(SyncWindow(days = 7)), window(days = "7"))
+        assertEquals(WindowResult.Valid(SyncWindow(days = 365)), window(days = "365"))
+        assertTrue(window(days = "0") is WindowResult.Invalid)
+        assertTrue(window(days = "366") is WindowResult.Invalid)
+        assertTrue(window(days = "abc") is WindowResult.Invalid)
+    }
+
+    @Test
+    fun window_startAlone_endsNow() {
+        val result = window(start = "2026-12-01") as WindowResult.Valid
+        assertEquals(java.time.Instant.parse("2026-12-01T00:00:00Z"), result.window.start)
+        assertEquals(now, result.window.end)
+    }
+
+    @Test
+    fun window_endDate_isInclusive() {
+        val result = window(start = "2026-12-01", end = "2026-12-03") as WindowResult.Valid
+        assertEquals(java.time.Instant.parse("2026-12-04T00:00:00Z"), result.window.end)
+    }
+
+    @Test
+    fun window_startWinsOverDays() {
+        val result = window(days = "7", start = "2026-12-01") as WindowResult.Valid
+        assertEquals(null, result.window.days)
+        assertEquals(java.time.Instant.parse("2026-12-01T00:00:00Z"), result.window.start)
+    }
+
+    @Test
+    fun window_badDates_areInvalid() {
+        assertTrue(window(start = "yesterday") is WindowResult.Invalid)
+        assertTrue(window(end = "2026-12-03") is WindowResult.Invalid)
+        assertTrue(window(start = "2026-12-05", end = "2026-12-01") is WindowResult.Invalid)
+    }
+
+    @Test
+    fun adbCommand_addsWindowExtras() {
+        assertEquals(
+            "adb shell am broadcast -a com.hcwebhook.app.ACTION_SYNC -p com.hcwebhook.app --es days 7",
+            SyncTrigger.adbCommand("com.hcwebhook.app", emptyList(), SyncTrigger.windowExtras(7, null, null)),
+        )
+    }
 }

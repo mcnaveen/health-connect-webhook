@@ -7,7 +7,7 @@ import android.util.Log
 
 /**
  * Receives [SyncTrigger.ACTION_SYNC] from Tasker, MacroDroid, adb or any other app. The user can turn this off.
- * Extras: the source label and an optional list of data types. It starts a normal sync,
+ * Extras: an optional list of data types and an optional range (days, or start and end). It starts a normal sync,
  * limited to those types when given. A type the user did not enable is never synced.
  */
 class SyncTriggerReceiver : BroadcastReceiver() {
@@ -24,7 +24,20 @@ class SyncTriggerReceiver : BroadcastReceiver() {
             Log.w("SyncTriggerReceiver", "Ignored: no known data type in \"$rawTypes\"")
             return
         }
-        val started = SyncTrigger.request(context, source, types = types)
+        // Tasker sends numbers as int or string, so read every value as text.
+        val window = when (val result = SyncTrigger.parseWindow(
+            days = intent.extras?.get(SyncTrigger.EXTRA_DAYS)?.toString(),
+            start = intent.extras?.get(SyncTrigger.EXTRA_START)?.toString(),
+            end = intent.extras?.get(SyncTrigger.EXTRA_END)?.toString(),
+        )) {
+            is WindowResult.Invalid -> {
+                Log.w("SyncTriggerReceiver", "Ignored: ${result.message}")
+                return
+            }
+            is WindowResult.Valid -> result.window
+            WindowResult.None -> null
+        }
+        val started = SyncTrigger.request(context, source, types = types, window = window)
         Log.d("SyncTriggerReceiver", if (started) "Sync started ($source)" else "Ignored: under a minute since the last trigger")
     }
 
