@@ -65,7 +65,7 @@ HC Webhook as an action with a type picker. Setup action
 `com.twofortyfouram.locale.intent.action.FIRE_SETTING`, bundle key
 `com.hcwebhook.app.extra.TYPES` (string, same format as `types`).
 
-Building an automation app? See [automation-apps.md](automation-apps.md) for a full guide.
+Building an automation app? See the guide "Build an automation app that works with HC Webhook" (automation-apps.md).
 
 **Type names.** These names are stable. They are never renamed or removed without a
 migration, and a unit test guards the list.
