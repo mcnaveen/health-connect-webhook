@@ -39,6 +39,7 @@ fun AutomationScreen(onBack: () -> Unit) {
     val enabled = remember { PreferencesManager(context).getEnabledDataTypes().sortedBy { it.ordinal } }
     var selected by remember { mutableStateOf(emptySet<HealthDataType>()) }
     var target by remember { mutableStateOf(Target.ADB) }
+    var allowed by remember { mutableStateOf(PreferencesManager(context).isExternalTriggerAllowed()) }
 
     val chosen = selected.sortedBy { it.ordinal }
     val extra = SyncTrigger.typesExtra(chosen)
@@ -76,13 +77,19 @@ fun AutomationScreen(onBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            AccessCard(allowed) {
+                allowed = it
+                PreferencesManager(context).setExternalTriggerAllowed(it)
+            }
+            // Everything below is for other apps, so it shows only when they are allowed.
+            if (!allowed) return@Column
+
             if (enabled.isEmpty()) {
                 Text(
                     stringResource(R.string.automation_no_types),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                AccessCard()
                 return@Column
             }
 
@@ -156,26 +163,19 @@ fun AutomationScreen(onBack: () -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.automation_test)) }
-
-            // Access
-            Spacer(Modifier.height(8.dp))
-            AccessCard()
         }
     }
 }
 
 /** The switch that lets other apps start a sync. Same card shape as the type picker row. */
 @Composable
-private fun AccessCard() {
-    val context = LocalContext.current
-    var allowed by remember { mutableStateOf(PreferencesManager(context).isExternalTriggerAllowed()) }
-    Step(stringResource(R.string.automation_step_access))
+private fun AccessCard(allowed: Boolean, onChange: (Boolean) -> Unit) {
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         SwitchRow(
             title = stringResource(R.string.external_trigger_title),
             summary = stringResource(R.string.external_trigger_desc),
             checked = allowed,
-            onChange = { allowed = it; PreferencesManager(context).setExternalTriggerAllowed(it) },
+            onChange = onChange,
         )
     }
 }

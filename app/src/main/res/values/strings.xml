@@ -527,7 +527,6 @@
     <string name="automation_no_types">No data types are enabled. Enable some first, then come back.</string>
     <string name="automation_step_pick">1. Pick data</string>
     <string name="automation_step_copy">2. Copy the intent</string>
-    <string name="automation_step_access">Access</string>
     <string name="automation_step_test">3. Test it</string>
     <string name="automation_summary_all">Syncs all %1$d enabled types</string>
     <string name="automation_summary_some">Syncs only: %1$s</string>
