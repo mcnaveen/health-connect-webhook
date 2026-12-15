@@ -107,6 +107,7 @@ unit test guards the list. New types can appear in later versions.
 - Do not trigger more than once per minute. Extra triggers are dropped without a message.
 - Tell the user to enable the data types in HC Webhook first.
 - Tell the user that Android battery limits can delay a broadcast on some phones.
+- Android does not deliver a broadcast to an app that the user force-stopped. The user must open HC Webhook once to clear that state.
 - Do not ask for health data. You do not receive any.
 
 ## Test it
