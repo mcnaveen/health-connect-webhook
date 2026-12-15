@@ -1,3 +1,8 @@
+=== 1.9.37 2026-12-15
+- Fixed: a webhook that rejects a large request (HTTP 413) now gets the data in smaller parts.
+- Fixed: a data type with no sync history no longer sends old days again in full.
+- Fixed: the Home screen now updates the last sync time and the 24 hour counts after background syncs.
+
 === 1.9.36 2026-12-15
 - Fixed: the app closed at launch on Android 13 and lower when the Local HTTP Server was on.
 - Fixed: some heart rate samples were missing from long records.
