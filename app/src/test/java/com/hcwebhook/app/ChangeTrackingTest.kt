@@ -218,4 +218,15 @@ class ChangeTrackingTest {
             changes.deletedRecords(),
         )
     }
+
+    @Test
+    fun farFutureCursor_keepsOnlyChangedRecords() {
+        val changed = ChangedRecords(ids = setOf("edited"))
+        val cursor = Instant.parse("2100-01-01T00:00:00Z")
+        val old = Instant.parse("2026-01-01T00:00:00Z")
+
+        assertEquals(true, changed.keeps(cursor, old, "edited"))
+        assertEquals(false, changed.keeps(cursor, old, "other"))
+        assertEquals(true, changed.keeps(null, old, "other"))
+    }
 }
