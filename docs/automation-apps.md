@@ -6,10 +6,33 @@ data types they choose.
 
 The calling app gets no data back. HC Webhook sends the data to the webhooks that the user
 set up. Your app cannot change settings or turn on a data type. One trigger is accepted per
-minute, and the user can block other apps in **Automation → Allow other apps**.
+minute for each request, with a cap of 10 triggers a minute in total. The user can block other
+apps in **Settings → Automation → Let other apps start a sync**. Each trigger shows in
+**Logs → Automation**, with the raw extras that started it.
 Package name: `com.hcwebhook.app` (a debug build ends with `.debug`).
 
-Pick one of two ways.
+Pick one of three ways. The simplest one for the user is a **saved automation**.
+
+## Saved automations (simplest)
+
+The user makes a named automation in **Automation → New automation**. It holds the data types,
+the webhooks and the time range. Your app only sends the name:
+
+```kotlin
+context.sendBroadcast(
+    Intent("com.hcwebhook.app.ACTION_SYNC")
+        .setPackage("com.hcwebhook.app")
+        .putExtra("automation", "Heart to Grafana")   // not case-sensitive
+)
+```
+
+- `automation` replaces all other extras. The settings of the automation are used.
+- An unknown name is ignored.
+- Time ranges `Today` and `Yesterday` are read when the sync runs, so a daily automation stays current.
+- Way A (the plugin) shows the saved automations as a list. The user picks one, so nobody types a name.
+- The Automation screen shows the ready adb command for each automation.
+
+Pick one of two ways when you do not use a saved automation.
 
 | | Way A: plugin host | Way B: own screen |
 | --- | --- | --- |
@@ -83,7 +106,7 @@ context.sendBroadcast(
 )
 ```
 
-- `webhooks`: optional comma list of webhook names (or the URL, for a webhook with no name). If you leave it out, all enabled webhooks get the data. A name that matches no enabled webhook cancels the sync.
+- `webhooks`: optional comma list. A name matches the webhook name. A webhook with no name matches its host (`example.com`) or its full URL. Names are not case-sensitive. If you leave it out, all enabled webhooks get the data. A name that matches no enabled webhook cancels the sync. A sync for only some webhooks does not move the sync position, so the other webhooks still get their data later.
 - `types`: comma list of names from the list below. If you leave it out, all types that the
   user enabled in HC Webhook sync.
 - Names are not case-sensitive. `-` or a space works like `_`.
@@ -98,6 +121,7 @@ Without a range, the sync sends only new data since the last sync. Use a range t
 - `days`: last N days, 1 to 365.
 - `start`: ISO-8601 instant, date (`2026-12-01`, local midnight) or epoch milliseconds.
 - `end`: same formats. Needs `start`. Missing: now. A date means the end of that day.
+- `range`: `today` or `yesterday`. The window is worked out when the sync runs. `days`, `start` and `end` win over `range`. Any other value ignores the whole intent.
 - `start` wins over `days`. A bad value ignores the whole intent, so a typo never starts a full sync.
 - A range sends the whole window each time and does not move the sync position. Do not use it
   for a routine run: the same data goes out again.
@@ -118,7 +142,7 @@ unit test guards the list. New types can appear in later versions.
 
 ## Good behavior in your app
 
-- Do not trigger more than once per minute. Extra triggers are dropped without a message.
+- Do not trigger more than once per minute for the same request. Extra triggers are dropped without a message. The user can read the reason in **Logs → Automation**.
 - Tell the user to enable the data types in HC Webhook first.
 - Tell the user that Android battery limits can delay a broadcast on some phones.
 - Android does not deliver a broadcast to an app that the user force-stopped. The user must open HC Webhook once to clear that state.
@@ -131,18 +155,30 @@ adb shell am broadcast -a com.hcwebhook.app.ACTION_SYNC -p com.hcwebhook.app --e
 adb logcat -s SyncTriggerReceiver TaskerFireReceiver
 ```
 
-Log lines: `Sync started`, `Ignored: under a minute since the last trigger`, `Ignored: no known
-data type`, `Ignored: other apps may not start syncs`.
+Log lines: `Sync started`, `Automation started`, `Ignored: unknown automation, bad range, or under a
+minute since the last trigger`, `Ignored: no known data type`, `Ignored: range must be today or
+yesterday`, `Ignored: no enabled webhook matches`, `Ignored: other apps may not start syncs`.
+
+## The automation log
+
+**Logs → Automation** lists each trigger, newest first, up to 100. Each line shows the time, the
+way it came (intent, plugin, tile, widget or app), the saved automation name, and the result
+(`Success`, `No new data`, `Failed`, `Running` or `Ignored`). Tap a line for the reason, the
+number of records and the **raw extras** that started it. The log stays on the device.
+
+On Android 14 and newer, the log also shows which app sent the broadcast, but only when the
+sender chose to share its identity (`BroadcastOptions.setShareIdentityEnabled(true)`). If your
+app wants to appear in the log by name, set this option when you send.
 
 
 ## React to a sync result
 
-Turn on "Tell other apps about syncs" in Automation. After each sync, HC Webhook sends the broadcast
+Turn on **Send sync results to other apps** in Automation. After each sync, HC Webhook sends the broadcast
 `com.hcwebhook.app.ACTION_SYNC_RESULT`. Any app can listen. It holds no health data and no URL.
 
 Extras:
 - `status`: `success`, `no_data` or `failed`.
-- `source`: what started the sync, e.g. `auto`, `manual`, `intent`, `tile`, `widget`.
+- `source`: what started the sync, e.g. `auto`, `manual`, `intent`, `tile`, `widget`. (An intent from a plugin reports `intent`.)
 - `items`: how many records went out. 0 for `failed` and `no_data`.
 - `reason`: only for `failed`. The error class, e.g. `IOException`.
 
