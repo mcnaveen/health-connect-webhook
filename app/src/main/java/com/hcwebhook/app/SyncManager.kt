@@ -6,6 +6,7 @@ import android.util.Log
 import com.hcwebhook.app.proto.v1.HealthPayload
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -106,7 +107,12 @@ class SyncManager(private val context: Context) {
         }
     }
 
-    suspend fun performSync(timeRangeDays: Int? = null, start: Instant? = null, end: Instant? = null, syncType: String = "auto", targetWebhooks: List<WebhookConfig>? = null, onlyTypes: Set<HealthDataType>? = null): Result<SyncResult> = withContext(Dispatchers.IO) {
+    /** Syncs share cursors and the outbox, so they run one at a time, whoever started them. */
+    suspend fun performSync(timeRangeDays: Int? = null, start: Instant? = null, end: Instant? = null, syncType: String = "auto", targetWebhooks: List<WebhookConfig>? = null, onlyTypes: Set<HealthDataType>? = null): Result<SyncResult> =
+        syncLock.withLock { performSyncLocked(timeRangeDays, start, end, syncType, targetWebhooks, onlyTypes) }
+            .also { SyncEvents.announce(context, it, syncType) }
+
+    private suspend fun performSyncLocked(timeRangeDays: Int?, start: Instant?, end: Instant?, syncType: String, targetWebhooks: List<WebhookConfig>?, onlyTypes: Set<HealthDataType>?): Result<SyncResult> = withContext(Dispatchers.IO) {
         /*
         Supports two modes:
         - timeRangeDays: the amount of days in the past to sync.
@@ -140,6 +146,10 @@ class SyncManager(private val context: Context) {
             // Keep incremental sync only for default mode.
             // Explicit ranges (start/end or timeRangeDays) always perform a full read of that window.
             val hasExplicitRange = start != null || end != null || timeRangeDays != null
+            // A sync for only some webhooks must not move the cursors: the other webhooks would
+            // never get this data. The next full sync sends it again to the targeted ones.
+            val partial = targetWebhooks != null && webhookConfigs.any { it.isEnabled && targetWebhooks.none { t -> t.url == it.url } }
+            val moveCursors = !hasExplicitRange && !partial
             val lastSyncTimestamps = if (!hasExplicitRange) {
                 enabledTypes.associateWith { type ->
                     preferencesManager.getLastSyncTimestamp(type)?.let { Instant.ofEpochMilli(it) }
@@ -184,7 +194,7 @@ class SyncManager(private val context: Context) {
 
             // Check if there's any new data
             if (isHealthDataEmpty(healthData)) {
-                saveChangesTokens(typeChanges)
+                if (moveCursors) saveChangesTokens(typeChanges)
                 preferencesManager.setLastSyncTime(Instant.now().toEpochMilli())
                 preferencesManager.setLastSyncSummary("No new data")
                 Widgets.afterSync(context)
@@ -376,8 +386,8 @@ class SyncManager(private val context: Context) {
 
             // Update last sync timestamps
             val syncCounts = mutableMapOf<HealthDataType, Int>()
-            updateSyncTimestamps(healthData, syncCounts, moveTimestamps = !hasExplicitRange)
-            saveChangesTokens(typeChanges)
+            updateSyncTimestamps(healthData, syncCounts, moveTimestamps = moveCursors)
+            if (moveCursors) saveChangesTokens(typeChanges)
 
             // Save last sync status for UI display
             val summary = buildSyncSummary(healthData)
@@ -1219,6 +1229,8 @@ class SyncManager(private val context: Context) {
     }
 
     companion object {
+        private val syncLock = kotlinx.coroutines.sync.Mutex()
+
         /**
          * Soft cap before JSON encode. Full-resolution heart rate over 48h can
          * exceed this and OOMs mid-tier devices while building JsonObject trees.

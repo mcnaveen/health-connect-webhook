@@ -70,7 +70,7 @@ fun LogsScreen() {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val preferencesManager = remember { PreferencesManager(context) }
-    val pagerState = rememberPagerState { 2 }
+    val pagerState = rememberPagerState { 3 }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(pagerState.currentPage) {
@@ -558,6 +558,11 @@ fun LogsScreen() {
                 onClick = { scope.launch { pagerState.animateScrollToPage(1) } },
                 text = { Text("Server") }
             )
+            Tab(
+                selected = pagerState.currentPage == 2,
+                onClick = { scope.launch { pagerState.animateScrollToPage(2) } },
+                text = { Text(stringResource(R.string.logs_tab_automation)) }
+            )
         }
 
         HorizontalPager(
@@ -692,7 +697,9 @@ fun LogsScreen() {
                     item { Spacer(modifier = Modifier.height(80.dp)) }
                 }
             }
-        } } else { Column(modifier = Modifier.fillMaxSize()) {
+        } } else if (page == 2) {
+            AutomationLogView(Modifier.fillMaxSize(), inSheet = false)
+        } else { Column(modifier = Modifier.fillMaxSize()) {
             // ── Server logs tab ───────────────────────────────────────────────
             Row(
                 modifier = Modifier
