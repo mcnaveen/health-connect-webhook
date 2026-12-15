@@ -261,7 +261,10 @@ fun LocalHttpSettingsScreen(onBack: () -> Unit) {
                                 localTcpPort = port.toString()
                                 savedPort = port
                                 if (localTcpEnabled) {
-                                    LocalHttpServerService.stop(context)
+                                    // No stop first: stopService() right before
+                                    // startForegroundService() kills the service before
+                                    // startForeground() and crashes the app. The running
+                                    // service rebinds to the new port via syncWithPreferences.
                                     LocalHttpServerService.start(context)
                                 }
                                 Toast.makeText(
