@@ -33,7 +33,7 @@ default port **8787**. Returns the same JSON schema as the webhook payload.
 Any app can start a sync, and can limit it to some data types. Data goes only to the
 webhooks that the user set up. The caller cannot change settings, turn on a type, or
 read data. One trigger is accepted per minute. The user can turn this off in
-**Settings → Allow other apps**.
+**Automation → Allow other apps**.
 
 **Broadcast intent**
 

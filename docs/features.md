@@ -37,6 +37,9 @@ a minute of the last accepted one is ignored (the tile says "Try again in a minu
 
   The package is required: Android does not deliver the broadcast without it.
 
+  Other apps can start a sync by default. To block them, turn off **Allow other apps** at the
+  top of the Automation screen. Widgets and the Test sync button still work.
+
   **Choose data types.** In the app, open **Settings → Automation**: pick types and copy
   the ready intent (adb, Tasker, MacroDroid). Or add the string extra `types` with a comma list to sync only
   those types. Without it, all enabled types sync. Names are the type names in lower
