@@ -129,6 +129,15 @@ fun AboutScreen(
                     )
                 }
                 item { TimestampStyleRow(preferencesManager) }
+                item {
+                    var allowed by remember { mutableStateOf(preferencesManager.isExternalTriggerAllowed()) }
+                    SwitchRow(
+                        title = stringResource(R.string.external_trigger_title),
+                        summary = stringResource(R.string.external_trigger_desc),
+                        checked = allowed,
+                        onChange = { allowed = it; preferencesManager.setExternalTriggerAllowed(it) },
+                    )
+                }
             }
 
             Group(title = stringResource(R.string.settings_section_app), modifier = Modifier.padding(top = 20.dp)) {

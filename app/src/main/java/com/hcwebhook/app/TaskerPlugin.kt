@@ -46,6 +46,10 @@ object TaskerPlugin {
 class TaskerFireReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != TaskerPlugin.ACTION_FIRE) return
+        if (!PreferencesManager(context).isExternalTriggerAllowed()) {
+            Log.d("TaskerFireReceiver", "Ignored: other apps may not start syncs")
+            return
+        }
         val raw = intent.getBundleExtra(TaskerPlugin.EXTRA_BUNDLE)?.getString(TaskerPlugin.KEY_TYPES)
         val types = SyncTrigger.parseTypes(raw)
         if (types != null && types.isEmpty()) {

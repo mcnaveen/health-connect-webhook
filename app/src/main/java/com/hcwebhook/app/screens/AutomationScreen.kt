@@ -84,6 +84,14 @@ fun AutomationScreen(onBack: () -> Unit) {
                 return@Column
             }
 
+            if (!remember { PreferencesManager(context).isExternalTriggerAllowed() }) {
+                Text(
+                    stringResource(R.string.automation_blocked),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+
             // 1. Pick data
             Step(stringResource(R.string.automation_step_pick))
             Hint(stringResource(R.string.automation_pick_hint))

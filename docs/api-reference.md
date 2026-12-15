@@ -28,6 +28,56 @@ default port **8787**. Returns the same JSON schema as the webhook payload.
 
 - Details and pull-vs-sync semantics: [local-http.md](local-http.md)
 
+## Start a sync from another app
+
+Any app can start a sync, and can limit it to some data types. Data goes only to the
+webhooks that the user set up. The caller cannot change settings, turn on a type, or
+read data. One trigger is accepted per minute. The user can turn this off in
+**Settings → Let other apps start a sync**.
+
+**Broadcast intent**
+
+| Field | Value |
+| --- | --- |
+| Action | `com.hcwebhook.app.ACTION_SYNC` |
+| Package | `com.hcwebhook.app` (required; Android drops the broadcast without it) |
+| Extra `types` | optional string, comma list of type names. Missing: all enabled types |
+
+```kotlin
+context.sendBroadcast(
+    Intent("com.hcwebhook.app.ACTION_SYNC")
+        .setPackage("com.hcwebhook.app")
+        .putExtra("types", "steps,heart_rate")
+)
+```
+
+```sh
+adb shell am broadcast -a com.hcwebhook.app.ACTION_SYNC -p com.hcwebhook.app --es types steps,heart_rate
+```
+
+Rules: names are not case-sensitive, and `-` or a space works like `_`. A type the user did
+not enable in the app is never synced. Unknown names are ignored. If no name is known, the
+whole intent is ignored. The app gives no result back; read the delivery on your webhook.
+
+**Tasker plugin (Locale format).** Apps that support Locale/Tasker action plugins show
+HC Webhook as an action with a type picker. Setup action
+`com.twofortyfouram.locale.intent.action.EDIT_SETTING`, fire action
+`com.twofortyfouram.locale.intent.action.FIRE_SETTING`, bundle key
+`com.hcwebhook.app.extra.TYPES` (string, same format as `types`).
+
+Building an automation app? See [automation-apps.md](automation-apps.md) for a full guide.
+
+**Type names.** These names are stable. They are never renamed or removed without a
+migration, and a unit test guards the list.
+
+`steps`, `sleep`, `heart_rate`, `heart_rate_variability`, `distance`, `active_calories`,
+`total_calories`, `weight`, `height`, `blood_pressure`, `blood_glucose`, `oxygen_saturation`,
+`body_temperature`, `skin_temperature`, `respiratory_rate`, `resting_heart_rate`, `exercise`,
+`hydration`, `nutrition`, `basal_metabolic_rate`, `body_fat`, `lean_body_mass`,
+`body_water_mass`, `vo2_max`, `bone_mass`, `menstruation_flow`, `menstruation_period`,
+`intermenstrual_bleeding`, `ovulation_test`, `cervical_mucus`, `sexual_activity`,
+`basal_body_temperature`, `mindfulness`.
+
 ## gRPC example servers
 
 Docker one-liner, Python / TypeScript / Go / PHP receivers, metadata auth

@@ -142,6 +142,10 @@
         </receiver>
 
         <receiver
+            android:name=".WidgetSyncReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".SyncTriggerReceiver"
             android:exported="true">
             <intent-filter>

@@ -23,6 +23,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
         private const val KEY_MCP_ENABLED = "mcp_enabled"
         private const val KEY_APP_LOCK = "app_lock"
+        private const val KEY_EXTERNAL_TRIGGER = "external_trigger"
         private const val KEY_TODAY_SNAPSHOT = "widget_today"
         private const val KEY_MCP_SYNC_ALLOWED = "mcp_sync_allowed"
         private const val KEY_CHANGES_TOKEN_PREFIX = "changes_token_"
@@ -406,6 +407,13 @@ class PreferencesManager(context: Context) {
     }
 
     /** Ask for the device screen lock when the app opens (see [AppLock]). */
+    /** Other apps may start a sync with the broadcast intent or the Tasker plugin. On by default, so existing automations keep working. */
+    fun isExternalTriggerAllowed(): Boolean = prefs.getBoolean(KEY_EXTERNAL_TRIGGER, true)
+
+    fun setExternalTriggerAllowed(allowed: Boolean) {
+        prefs.edit().putBoolean(KEY_EXTERNAL_TRIGGER, allowed).apply()
+    }
+
     fun isAppLockEnabled(): Boolean = prefs.getBoolean(KEY_APP_LOCK, false)
 
     fun setAppLockEnabled(enabled: Boolean) {
