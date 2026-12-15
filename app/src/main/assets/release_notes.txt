@@ -1,3 +1,7 @@
+=== 1.9.38 2026-12-15
+- New: Tasker, MacroDroid and adb can now sync a time range. Use days, or start and end dates, in the sync intent.
+- New: the Automation screen and the Tasker/MacroDroid plugin have a simple time range picker.
+
 === 1.9.37 2026-12-15
 - Fixed: a webhook that rejects a large request (HTTP 413) now gets the data in smaller parts.
 - Fixed: a data type with no sync history no longer sends old days again in full.
