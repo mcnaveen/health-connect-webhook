@@ -6,7 +6,7 @@ data types they choose.
 
 The calling app gets no data back. HC Webhook sends the data to the webhooks that the user
 set up. Your app cannot change settings or turn on a data type. One trigger is accepted per
-minute, and the user can block other apps in **Settings → Let other apps start a sync**.
+minute, and the user can block other apps in **Settings → Allow other apps**.
 Package name: `com.hcwebhook.app` (a debug build ends with `.debug`).
 
 Pick one of two ways.

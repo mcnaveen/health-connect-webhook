@@ -556,9 +556,9 @@
     <string name="plugin_title">Sync health data</string>
     <string name="plugin_save">Save</string>
     <string name="plugin_blurb_all">All enabled types</string>
-    <string name="external_trigger_title">Let other apps start a sync</string>
-    <string name="external_trigger_desc">Tasker, MacroDroid and other apps can start a sync. They cannot change settings or read data. Turn off to block them.</string>
-    <string name="automation_blocked">This setting is off, so other apps cannot start a sync now. Turn it on in Settings.</string>
+    <string name="external_trigger_title">Allow other apps</string>
+    <string name="external_trigger_desc">Tasker, MacroDroid and more</string>
+    <string name="automation_blocked">"Allow other apps" is off in Settings. Test sync still works.</string>
 </resources>
 
 
