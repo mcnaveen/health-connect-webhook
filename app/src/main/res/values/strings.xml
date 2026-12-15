@@ -558,6 +558,12 @@
     <string name="plugin_blurb_all">All enabled types</string>
     <string name="external_trigger_title">Allow other apps</string>
     <string name="external_trigger_desc">Tasker, MacroDroid and more</string>
+    <string name="consent_on_title">Allow other apps?</string>
+    <string name="consent_on_text">Apps on this phone, such as Tasker or MacroDroid, will be able to start a sync. They cannot read your health data or change your settings. Your data goes only to your own webhooks.</string>
+    <string name="consent_on_confirm">Allow</string>
+    <string name="consent_off_title">Block other apps?</string>
+    <string name="consent_off_text">Tasker, MacroDroid and other apps will not be able to start a sync. Automations that use them will stop working.</string>
+    <string name="consent_off_confirm">Block</string>
 </resources>
 
 

@@ -77,9 +77,19 @@ fun AutomationScreen(onBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AccessCard(allowed) {
-                allowed = it
-                PreferencesManager(context).setExternalTriggerAllowed(it)
+            // The switch only asks. The change happens after the user confirms.
+            var pending by remember { mutableStateOf<Boolean?>(null) }
+            AccessCard(allowed) { pending = it }
+            pending?.let { turnOn ->
+                ConsentSheet(
+                    turnOn = turnOn,
+                    onConfirm = {
+                        allowed = turnOn
+                        PreferencesManager(context).setExternalTriggerAllowed(turnOn)
+                        pending = null
+                    },
+                    onDismiss = { pending = null },
+                )
             }
             // Everything below is for other apps, so it shows only when they are allowed.
             if (!allowed) return@Column
@@ -163,6 +173,35 @@ fun AutomationScreen(onBack: () -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.automation_test)) }
+        }
+    }
+}
+
+/** Asks before the switch changes, in both directions. Same sheet style as the schedule sheet. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ConsentSheet(turnOn: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                stringResource(if (turnOn) R.string.consent_on_title else R.string.consent_off_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                stringResource(if (turnOn) R.string.consent_on_text else R.string.consent_off_text),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+            Button(onClick = onConfirm, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(if (turnOn) R.string.consent_on_confirm else R.string.consent_off_confirm))
+            }
+            TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_cancel))
+            }
         }
     }
 }
