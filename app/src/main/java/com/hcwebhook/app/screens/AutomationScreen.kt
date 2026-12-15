@@ -38,7 +38,6 @@ fun AutomationScreen(onBack: () -> Unit) {
     val enabled = remember { PreferencesManager(context).getEnabledDataTypes().sortedBy { it.ordinal } }
     var selected by remember { mutableStateOf(emptySet<HealthDataType>()) }
     var target by remember { mutableStateOf(Target.ADB) }
-    var showPicker by remember { mutableStateOf(false) }
 
     val chosen = selected.sortedBy { it.ordinal }
     val extra = SyncTrigger.typesExtra(chosen)
@@ -88,21 +87,7 @@ fun AutomationScreen(onBack: () -> Unit) {
             // 1. Pick data
             Step(stringResource(R.string.automation_step_pick))
             Hint(stringResource(R.string.automation_pick_hint))
-            val names = chosen.map { stringResource(it.nameResId) }
-            OutlinedCard(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = if (chosen.isEmpty()) stringResource(R.string.automation_summary_all, enabled.size)
-                        else stringResource(R.string.automation_summary_some, names.joinToString(", ")),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-                }
-            }
+            TypeSelector(enabled, selected, onChange = { selected = it })
 
             // 2. Copy the intent
             Spacer(Modifier.height(8.dp))
@@ -170,9 +155,35 @@ fun AutomationScreen(onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.automation_test)) }
         }
-        if (showPicker) {
-            TypePicker(enabled, selected, onChange = { selected = it }, onDismiss = { showPicker = false })
+    }
+}
+
+/** One row with the current choice. It opens a checkbox sheet. Empty selection means all types. */
+@Composable
+internal fun TypeSelector(
+    enabled: List<HealthDataType>,
+    selected: Set<HealthDataType>,
+    onChange: (Set<HealthDataType>) -> Unit,
+) {
+    var showPicker by remember { mutableStateOf(false) }
+    val chosen = selected.sortedBy { it.ordinal }
+    val names = chosen.map { stringResource(it.nameResId) }
+    OutlinedCard(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = if (chosen.isEmpty()) stringResource(R.string.automation_summary_all, enabled.size)
+                else stringResource(R.string.automation_summary_some, names.joinToString(", ")),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
         }
+    }
+    if (showPicker) {
+        TypePicker(enabled, selected, onChange, onDismiss = { showPicker = false })
     }
 }
 

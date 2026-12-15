@@ -552,6 +552,10 @@
     <string name="automation_test">Test sync</string>
     <string name="automation_test_started">Sync started</string>
     <string name="automation_test_limit">Try again in a minute</string>
+    <string name="plugin_label">HC Webhook: sync data</string>
+    <string name="plugin_title">Sync health data</string>
+    <string name="plugin_save">Save</string>
+    <string name="plugin_blurb_all">All enabled types</string>
 </resources>
 
 

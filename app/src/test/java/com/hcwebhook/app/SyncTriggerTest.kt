@@ -87,4 +87,10 @@ class SyncTriggerTest {
             SyncTrigger.adbCommand("com.hcwebhook.app", emptyList()),
         )
     }
+
+    @Test
+    fun taskerBlurb_listsNames_orAllText() {
+        assertEquals("Steps, Sleep", TaskerPlugin.blurb(listOf("Steps", "Sleep"), "All"))
+        assertEquals("All", TaskerPlugin.blurb(emptyList(), "All"))
+    }
 }
