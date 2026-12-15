@@ -5,6 +5,10 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -21,22 +25,34 @@ import com.hcwebhook.app.PreferencesManager
 import com.hcwebhook.app.R
 import com.hcwebhook.app.SyncTrigger
 
-/** Shows the intent for the chosen data types, so nobody has to guess the type names. */
+private enum class Target { ADB, TASKER, MACRODROID }
+
+/**
+ * Three steps: pick data, copy the intent, test it. One format shows at a time, so the
+ * screen stays short and nobody has to guess the type names.
+ */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AutomationScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val enabled = remember { PreferencesManager(context).getEnabledDataTypes().sortedBy { it.ordinal } }
     var selected by remember { mutableStateOf(emptySet<HealthDataType>()) }
+    var target by remember { mutableStateOf(Target.ADB) }
+    var showPicker by remember { mutableStateOf(false) }
 
-    val extra = SyncTrigger.typesExtra(selected)
-    val adb = SyncTrigger.adbCommand(context.packageName, selected)
-    val fields = stringResource(
-        R.string.automation_tasker_fields,
-        SyncTrigger.ACTION_SYNC,
-        context.packageName,
-        extra?.let { "${SyncTrigger.EXTRA_TYPES} = $it (String)" } ?: stringResource(R.string.automation_no_extra),
-    )
+    val chosen = selected.sortedBy { it.ordinal }
+    val extra = SyncTrigger.typesExtra(chosen)
+    val packageName = context.packageName
+
+    // What the user copies, and what they see. Fields for Tasker and MacroDroid copy one per line.
+    val copyText = when (target) {
+        Target.ADB -> SyncTrigger.adbCommand(packageName, chosen)
+        else -> listOfNotNull(
+            SyncTrigger.ACTION_SYNC,
+            packageName,
+            extra?.let { "${SyncTrigger.EXTRA_TYPES}:$it" },
+        ).joinToString("\n")
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
@@ -60,63 +76,162 @@ fun AutomationScreen(onBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(
-                    if (enabled.isEmpty()) R.string.automation_no_types else R.string.automation_intro
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                enabled.forEach { type ->
-                    FilterChip(
-                        selected = type in selected,
-                        onClick = { selected = if (type in selected) selected - type else selected + type },
-                        label = { Text(stringResource(type.nameResId)) },
+            if (enabled.isEmpty()) {
+                Text(
+                    stringResource(R.string.automation_no_types),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                return@Column
+            }
+
+            // 1. Pick data
+            Step(stringResource(R.string.automation_step_pick))
+            Hint(stringResource(R.string.automation_pick_hint))
+            val names = chosen.map { stringResource(it.nameResId) }
+            OutlinedCard(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = if (chosen.isEmpty()) stringResource(R.string.automation_summary_all, enabled.size)
+                        else stringResource(R.string.automation_summary_some, names.joinToString(", ")),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
                     )
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
                 }
             }
-            CopyBlock(stringResource(R.string.automation_adb), adb)
-            CopyBlock(stringResource(R.string.automation_tasker), fields)
+
+            // 2. Copy the intent
+            Spacer(Modifier.height(8.dp))
+            Step(stringResource(R.string.automation_step_copy))
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                val tabs = listOf(
+                    Target.ADB to R.string.automation_tab_adb,
+                    Target.TASKER to R.string.automation_tab_tasker,
+                    Target.MACRODROID to R.string.automation_tab_macrodroid,
+                )
+                tabs.forEachIndexed { index, (tab, label) ->
+                    SegmentedButton(
+                        selected = target == tab,
+                        onClick = { target = tab },
+                        shape = SegmentedButtonDefaults.itemShape(index, tabs.size),
+                    ) { Text(stringResource(label)) }
+                }
+            }
+            Hint(
+                stringResource(
+                    when (target) {
+                        Target.ADB -> R.string.automation_how_adb
+                        Target.TASKER -> R.string.automation_how_tasker
+                        Target.MACRODROID -> R.string.automation_how_macrodroid
+                    }
+                )
+            )
+            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
+                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (target == Target.ADB) {
+                        Mono(copyText)
+                    } else {
+                        Field(stringResource(R.string.automation_field_action), SyncTrigger.ACTION_SYNC)
+                        Field(stringResource(R.string.automation_field_package), packageName)
+                        Field(stringResource(R.string.automation_field_target), stringResource(R.string.automation_target_value))
+                        Field(
+                            stringResource(R.string.automation_field_extra),
+                            extra?.let { "${SyncTrigger.EXTRA_TYPES} = $it" } ?: stringResource(R.string.automation_extra_none),
+                        )
+                    }
+                }
+            }
+            Button(
+                onClick = {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText(SyncTrigger.ACTION_SYNC, copyText))
+                    Toast.makeText(context, context.getString(R.string.automation_copied), Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.automation_copy)) }
+
+            // 3. Test it
+            Spacer(Modifier.height(8.dp))
+            Step(stringResource(R.string.automation_step_test))
+            Hint(stringResource(R.string.automation_test_hint))
             OutlinedButton(
                 onClick = {
-                    val started = SyncTrigger.request(context, "intent", types = selected.toList().ifEmpty { null })
+                    val started = SyncTrigger.request(context, "intent", types = chosen.ifEmpty { null })
                     Toast.makeText(
                         context,
                         context.getString(if (started) R.string.automation_test_started else R.string.automation_test_limit),
                         Toast.LENGTH_SHORT,
                     ).show()
                 },
-                enabled = enabled.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.automation_test)) }
+        }
+        if (showPicker) {
+            TypePicker(enabled, selected, onChange = { selected = it }, onDismiss = { showPicker = false })
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TypePicker(
+    options: List<HealthDataType>,
+    selected: Set<HealthDataType>,
+    onChange: (Set<HealthDataType>) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.automation_step_pick), style = MaterialTheme.typography.titleMedium)
+                Row {
+                    TextButton(onClick = { onChange(options.toSet()) }) { Text(stringResource(R.string.automation_select_all)) }
+                    TextButton(onClick = { onChange(emptySet()) }) { Text(stringResource(R.string.automation_clear)) }
+                }
+            }
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                options.forEach { type ->
+                    val on = type in selected
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .toggleable(value = on, role = Role.Checkbox) { onChange(if (on) selected - type else selected + type) }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = on, onCheckedChange = null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(type.nameResId), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                Text(stringResource(R.string.automation_done))
+            }
         }
     }
 }
 
 @Composable
-private fun CopyBlock(title: String, text: String) {
-    val context = LocalContext.current
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            TextButton(onClick = {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(ClipData.newPlainText(title, text))
-                Toast.makeText(context, context.getString(R.string.automation_copied), Toast.LENGTH_SHORT).show()
-            }) { Text(stringResource(R.string.automation_copy)) }
-        }
-        Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = FontFamily.Monospace,
-                modifier = Modifier.fillMaxWidth().padding(12.dp),
-            )
-        }
+private fun Step(text: String) = Text(text, style = MaterialTheme.typography.titleMedium)
+
+@Composable
+private fun Hint(text: String) = Text(
+    text,
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
+
+@Composable
+private fun Mono(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+
+@Composable
+private fun Field(label: String, value: String) {
+    Column {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Mono(value)
     }
 }

@@ -294,6 +294,7 @@ class MainActivity : AppCompatActivity() {
                                 sdkStatus = sdkStatus,
                                 onOpenLocalHttpSettings = { showLocalHttpSettings = true },
                                 onOpenDashboard = { showDashboard = true },
+                                onOpenAutomation = { showAutomation = true },
                                 onOpenDataTypes = { showDataTypes = true },
                                 onOpenIntegrations = { showIntegrations = true },
                             )

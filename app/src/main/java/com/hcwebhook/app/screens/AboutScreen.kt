@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Lock
 import com.hcwebhook.app.AppLock
@@ -98,6 +99,15 @@ fun AboutScreen(
             Group(title = stringResource(R.string.settings_section_sync)) {
                 item {
                     SettingRow(
+                        icon = Icons.Filled.Bolt,
+                        title = stringResource(R.string.automation_title),
+                        summary = stringResource(R.string.automation_desc),
+                        chevron = true,
+                        onClick = onOpenAutomation,
+                    )
+                }
+                item {
+                    SettingRow(
                         icon = Icons.Filled.Hub,
                         title = stringResource(R.string.integrations_title),
                         summary = stringResource(
@@ -167,18 +177,6 @@ fun AboutScreen(
                         summary = stringResource(R.string.about_settings_backup_desc),
                         chevron = true,
                         onClick = onOpenSettingsBackup,
-                    )
-                }
-            }
-
-            Group(title = stringResource(R.string.automation_title), modifier = Modifier.padding(top = 20.dp)) {
-                item {
-                    SettingRow(
-                        icon = Icons.Filled.PlayArrow,
-                        title = stringResource(R.string.automation_title),
-                        summary = stringResource(R.string.automation_desc),
-                        chevron = true,
-                        onClick = onOpenAutomation,
                     )
                 }
             }
