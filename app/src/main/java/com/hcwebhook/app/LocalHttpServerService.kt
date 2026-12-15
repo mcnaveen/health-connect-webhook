@@ -89,12 +89,9 @@ class LocalHttpServerService : Service() {
                 )
             }
             else -> {
-                // specialUse requires API 34+; older releases use dataSync for the same role.
-                startForeground(
-                    NOTIFICATION_ID,
-                    notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-                )
+                // Android 13 and lower: use the manifest type. An explicit type that the
+                // manifest does not declare (dataSync) throws, and the app then crashes (#136).
+                startForeground(NOTIFICATION_ID, notification)
             }
         }
     }
