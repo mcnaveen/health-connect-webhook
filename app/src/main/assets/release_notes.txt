@@ -1,3 +1,7 @@
+=== 1.9.36 2026-12-15
+- Fixed: the app closed at launch on Android 13 and lower when the Local HTTP Server was on.
+- Fixed: some heart rate samples were missing from long records.
+
 === 1.9.35 2026-12-09
 - Changed: the app now needs Android 12 (API 31) or higher.
 - Fixed: small bugs and general improvements.
