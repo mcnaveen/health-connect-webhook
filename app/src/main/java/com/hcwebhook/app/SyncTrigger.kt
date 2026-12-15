@@ -43,6 +43,12 @@ object SyncTrigger {
     const val EXTRA_SOURCE = "source"
     /** Optional comma list of data type names, e.g. "steps,heart_rate". Missing: all enabled types. */
     const val EXTRA_TYPES = "types"
+    /** Optional. The name of a saved automation (see [Automation]). It replaces the other extras. */
+    const val EXTRA_AUTOMATION = "automation"
+    /** Optional comma list of webhook names (or hosts, for a webhook with no name; the full URL works too). Missing: all enabled webhooks. */
+    const val EXTRA_WEBHOOKS = "webhooks"
+    /** Optional. "today" or "yesterday", read on the day the sync runs. For automations that repeat. */
+    const val EXTRA_RANGE = "range"
     /** Optional. Last N days, 1 to [MAX_DAYS]. */
     const val EXTRA_DAYS = "days"
     /** Optional. ISO-8601 instant, date (YYYY-MM-DD) or epoch milliseconds. Wins over [EXTRA_DAYS]. */
@@ -53,16 +59,36 @@ object SyncTrigger {
     const val MIN_INTERVAL_MS = 60_000L
     private const val WORK_NAME = "triggered_sync"
 
+    /**
+     * One id for what a trigger asks for. The one-minute limit and the queue slot belong to it, so
+     * "heart to webhook A" and "sleep to webhook B" can run one after the other. The same request
+     * twice is still limited. No filter at all (tile, widget, plain intent): empty id.
+     */
+    internal fun targetId(types: List<HealthDataType>?, window: SyncWindow?, webhooks: List<String>?): String {
+        val parts = listOf(
+            types?.map { it.name }?.sorted()?.joinToString(",").orEmpty(),
+            webhooks?.map { it.lowercase() }?.sorted()?.joinToString(",").orEmpty(),
+            window?.let { "${it.days}|${it.start}|${it.end}" }.orEmpty(),
+        )
+        return if (parts.all { it.isEmpty() }) "" else Integer.toHexString(parts.joinToString(";").hashCode())
+    }
+
     /** A clock that went backwards (e.g. a time change) does not block triggers. */
     internal fun allows(lastAcceptedMs: Long?, nowMs: Long): Boolean =
         lastAcceptedMs == null || nowMs < lastAcceptedMs || nowMs - lastAcceptedMs >= MIN_INTERVAL_MS
 
     /**
-     * A running sync stays. Work that only waits (for the network or a retry backoff) is
-     * replaced, so a new trigger is not lost behind a delay of up to some hours.
+     * A running sync stays and the new trigger runs after it. Work that only waits (for the
+     * network or a retry backoff) is replaced, so a new trigger is not lost behind a delay of
+     * up to some hours.
      */
     internal fun policyFor(states: List<WorkInfo.State>): ExistingWorkPolicy =
-        if (WorkInfo.State.RUNNING in states) ExistingWorkPolicy.KEEP else ExistingWorkPolicy.REPLACE
+        if (WorkInfo.State.RUNNING in states) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE
+
+    /** All targets together: other apps can make many different targets, so a total cap stays. */
+    const val MAX_TRIGGERS_PER_MINUTE = 10
+    internal fun withinGlobalCap(recentMs: List<Long>, nowMs: Long): Boolean =
+        recentMs.count { nowMs - it in 0 until 60_000 } < MAX_TRIGGERS_PER_MINUTE
 
     /** "heart_rate", "HEART-RATE" and " heart rate " all name HEART_RATE. Unknown: null. */
     internal fun parseType(name: String): HealthDataType? {
@@ -76,6 +102,27 @@ object SyncTrigger {
         return raw.split(',').filter { it.isNotBlank() }.mapNotNull(::parseType).distinct()
     }
 
+    private fun hostOf(url: String): String? =
+        runCatching { URI(if ("://" in url) url else "//$url").host }.getOrNull()?.takeIf { it.isNotEmpty() }
+
+    /** How the intent API names a webhook: its name, or its host when it has no name. Same label as the Webhooks screen. */
+    fun webhookKey(config: WebhookConfig): String = config.name.trim().ifEmpty { hostOf(config.url) ?: config.url }
+
+    /** Null: no filter. Empty list: the extra was set, but it holds no value. */
+    internal fun parseWebhooks(raw: String?): List<String>? {
+        if (raw == null || raw.isBlank()) return null
+        return raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+    }
+
+    /** Value for the "webhooks" extra. Empty selection: null, the extra is left out and all enabled webhooks sync. */
+    fun webhooksExtra(keys: Collection<String>): String? = keys.sorted().joinToString(",").ifEmpty { null }
+
+    /** The enabled webhooks that match a name (any case) or a URL. A name that matches nothing is dropped. */
+    internal fun resolveWebhooks(keys: Collection<String>, configs: List<WebhookConfig>): List<WebhookConfig> =
+        configs.filter { config ->
+            config.isEnabled && keys.any { key -> key.equals(webhookKey(config), ignoreCase = true) || key.equals(config.name.trim(), ignoreCase = true) || key == config.url }
+        }
+
     /**
      * Reads the range extras. A start or end wins over days, because an automation runs with
      * nobody to see an error: a clear date is better than a skipped sync. A bad value is
@@ -87,7 +134,17 @@ object SyncTrigger {
         end: String?,
         zone: ZoneId = ZoneId.systemDefault(),
         now: Instant = Instant.now(),
+        preset: String? = null,
     ): WindowResult {
+        // A day by name. Start and days win, like for the other extras.
+        if (!preset.isNullOrBlank() && start.isNullOrBlank() && end.isNullOrBlank() && days.isNullOrBlank()) {
+            val today = now.atZone(zone).toLocalDate()
+            return when (preset.trim().lowercase()) {
+                "today" -> WindowResult.Valid(SyncWindow(start = today.atStartOfDay(zone).toInstant()))
+                "yesterday" -> WindowResult.Valid(SyncWindow(start = today.minusDays(1).atStartOfDay(zone).toInstant(), end = today.atStartOfDay(zone).toInstant()))
+                else -> WindowResult.Invalid("range must be today or yesterday")
+            }
+        }
         val params = buildMap {
             start?.let { put(EXTRA_START, it) }
             end?.let { put(EXTRA_END, it) }
@@ -103,6 +160,10 @@ object SyncTrigger {
             }
         }
     }
+
+    /** Reads a map of range extras, the same keys the intent uses. */
+    internal fun parseWindow(extras: Map<String, String>): WindowResult =
+        parseWindow(extras[EXTRA_DAYS], extras[EXTRA_START], extras[EXTRA_END], preset = extras[EXTRA_RANGE])
 
     /** The name of a type in the intent API, e.g. "heart_rate". The app shows it, so nobody guesses. */
     fun apiName(type: HealthDataType): String = type.name.lowercase()
@@ -125,12 +186,23 @@ object SyncTrigger {
         packageName: String,
         types: Collection<HealthDataType>,
         window: Map<String, String> = emptyMap(),
+        webhooks: Collection<String> = emptyList(),
+        automation: String? = null,
     ): String =
         buildString {
             append("adb shell am broadcast -a $ACTION_SYNC -p $packageName")
+            if (automation != null) {
+                append(" --es $EXTRA_AUTOMATION ${shellQuote(automation)}")
+                return@buildString
+            }
             typesExtra(types)?.let { append(" --es $EXTRA_TYPES $it") }
+            webhooksExtra(webhooks)?.let { append(" --es $EXTRA_WEBHOOKS ${shellQuote(it)}") }
             window.forEach { (key, value) -> append(" --es $key $value") }
         }
+
+    /** Single quotes keep a name with spaces in one piece. adb runs the line in a shell. */
+    internal fun shellQuote(value: String): String =
+        if (value.all { it.isLetterOrDigit() || it in "_-.,:/@" }) value else "'" + value.replace("'", "'\\''") + "'"
 
     private fun isLoopback(url: String): Boolean {
         // A gRPC target may be a bare host:port, which needs "//" to parse.
@@ -165,6 +237,37 @@ object SyncTrigger {
     internal fun needsNetworkWait(hasUsableNetwork: Boolean, webhookUrls: List<String>): Boolean =
         !hasUsableNetwork && webhookUrls.any { !isLoopback(it) }
 
+    /** Starts a saved automation by name. False, and nothing starts, for an unknown name or a broken range. */
+    fun requestAutomation(context: Context, name: String, source: String = "intent", raw: String = "", caller: String? = null): Boolean {
+        val automation = Automation.find(name, PreferencesManager(context).getAutomations()) ?: run {
+            AutomationLog.add(context, via(source), "ignored", raw, name, "No automation with this name", caller = caller)
+            return false
+        }
+        val window = when (val result = automation.window()) {
+            is WindowResult.Invalid -> {
+                AutomationLog.add(context, via(source), "ignored", raw, automation.name, result.message, caller = caller)
+                return false
+            }
+            is WindowResult.Valid -> result.window
+            WindowResult.None -> null
+        }
+        return request(
+            context, source,
+            types = automation.typeList().ifEmpty { null },
+            window = window,
+            webhooks = automation.webhooks.toList().ifEmpty { null },
+            automation = automation.name,
+            raw = raw,
+            caller = caller,
+        )
+    }
+
+    /** The word the log shows for what started the run. */
+    internal fun via(source: String): String = when (source) {
+        "intent", "tasker", "tile", "widget", "app" -> source
+        else -> "app"
+    }
+
     /** Starts a sync. Returns false, and does nothing, when the last trigger was under a minute ago. */
     fun request(
         context: Context,
@@ -172,11 +275,27 @@ object SyncTrigger {
         nowMs: Long = System.currentTimeMillis(),
         types: List<HealthDataType>? = null,
         window: SyncWindow? = null,
+        webhooks: List<String>? = null,
+        automation: String? = null,
+        raw: String = "",
+        caller: String? = null,
     ): Boolean {
         val prefs = PreferencesManager(context)
-        if (!allows(prefs.getLastTriggerTime(), nowMs)) return false
-        prefs.setLastTriggerTime(nowMs)
-        val webhookUrls = prefs.getWebhookConfigs().filter { it.isEnabled }.map { it.url }
+        val enabledConfigs = prefs.getWebhookConfigs().filter { it.isEnabled }
+        fun refuse(reason: String): Boolean {
+            AutomationLog.add(context, via(source), "ignored", raw, automation, reason, nowMs, caller)
+            return false
+        }
+        // A webhook list that matches nothing must never turn into "all webhooks".
+        if (webhooks != null && resolveWebhooks(webhooks, enabledConfigs).isEmpty()) return refuse("No enabled webhook matches")
+        val target = targetId(types, window, webhooks)
+        if (!allows(prefs.getLastTriggerTime(target), nowMs)) return refuse("Same request under a minute ago")
+        val recent = prefs.getRecentTriggers()
+        if (!withinGlobalCap(recent, nowMs)) return refuse("Too many triggers in a minute")
+        val logId = AutomationLog.add(context, via(source), "started", raw, automation, null, nowMs, caller)
+        prefs.setLastTriggerTime(nowMs, target)
+        prefs.setRecentTriggers(recent.filter { nowMs - it in 0 until 60_000 } + nowMs)
+        val webhookUrls = (if (webhooks != null) resolveWebhooks(webhooks, enabledConfigs) else enabledConfigs).map { it.url }
         val constraints = Constraints.Builder()
         if (needsNetworkWait(hasUsableNetwork(context), webhookUrls)) {
             constraints.setRequiredNetworkType(NetworkType.CONNECTED)
@@ -187,8 +306,11 @@ object SyncTrigger {
             .setInputData(
                 workDataOf(
                     *listOfNotNull(
-                        SyncWorker.KEY_SYNC_TYPE to source,
+                        // The webhook log knows "intent" and "manual", so the new names map to those.
+                        SyncWorker.KEY_SYNC_TYPE to when (source) { "tasker" -> "intent"; "app" -> "manual"; else -> source },
+                        SyncWorker.KEY_LOG_ID to logId,
                         types?.let { SyncWorker.KEY_TYPES to it.map(HealthDataType::name).toTypedArray() },
+                        webhooks?.let { SyncWorker.KEY_WEBHOOKS to it.toTypedArray() },
                         window?.days?.let { SyncWorker.KEY_DAYS to it },
                         window?.start?.let { SyncWorker.KEY_START_MS to it.toEpochMilli() },
                         window?.end?.let { SyncWorker.KEY_END_MS to it.toEpochMilli() },
@@ -196,11 +318,12 @@ object SyncTrigger {
                 )
             )
             .build()
+        val workName = if (target.isEmpty()) WORK_NAME else "${WORK_NAME}_$target"
         val workManager = WorkManager.getInstance(context)
-        val states = runCatching { workManager.getWorkInfosForUniqueWork(WORK_NAME).get().map { it.state } }
+        val states = runCatching { workManager.getWorkInfosForUniqueWork(workName).get().map { it.state } }
         // When the state is unknown, keep: that never cancels a running sync.
         val policy = states.map(::policyFor).getOrDefault(ExistingWorkPolicy.KEEP)
-        workManager.enqueueUniqueWork(WORK_NAME, policy, request)
+        workManager.enqueueUniqueWork(workName, policy, request)
         return true
     }
 }

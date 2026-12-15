@@ -22,13 +22,27 @@ class SyncWorker(
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
             val syncType = inputData.getString(KEY_SYNC_TYPE) ?: "auto"
+            val hookKeys = inputData.getStringArray(KEY_WEBHOOKS)
+            val hooks = hookKeys?.let { SyncTrigger.resolveWebhooks(it.toList(), PreferencesManager(applicationContext).getWebhookConfigs()) }
+            // The webhook may be gone since the trigger. An empty list must never mean "all".
+            if (hooks != null && hooks.isEmpty()) {
+                inputData.getString(KEY_LOG_ID)?.let { AutomationLog.finish(applicationContext, it, "failed", 0, "No enabled webhook matches") }
+                return@withContext Result.failure()
+            }
             val syncResult = syncManager.performSync(
                 syncType = syncType,
                 timeRangeDays = inputData.getInt(KEY_DAYS, 0).takeIf { it > 0 },
                 start = inputData.getLong(KEY_START_MS, -1L).takeIf { it >= 0 }?.let(Instant::ofEpochMilli),
                 end = inputData.getLong(KEY_END_MS, -1L).takeIf { it >= 0 }?.let(Instant::ofEpochMilli),
+                targetWebhooks = hooks,
                 onlyTypes = inputData.getStringArray(KEY_TYPES)?.let { names -> names.mapNotNull(SyncTrigger::parseType).toSet() },
             )
+            inputData.getString(KEY_LOG_ID)?.let { id ->
+                AutomationLog.finish(
+                    applicationContext, id, SyncEvents.statusOf(syncResult), SyncEvents.itemsOf(syncResult),
+                    syncResult.exceptionOrNull()?.let { it::class.java.simpleName },
+                )
+            }
             if (syncResult.isSuccess) {
                 Result.success()
             } else {
@@ -67,6 +81,8 @@ class SyncWorker(
     companion object {
         const val KEY_SYNC_TYPE = "sync_type"
         const val KEY_TYPES = "types"
+        const val KEY_LOG_ID = "log_id"
+        const val KEY_WEBHOOKS = "webhooks"
         const val KEY_DAYS = "days"
         const val KEY_START_MS = "start_ms"
         const val KEY_END_MS = "end_ms"

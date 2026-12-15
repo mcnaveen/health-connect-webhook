@@ -24,6 +24,10 @@ class PreferencesManager(context: Context) {
         private const val KEY_MCP_ENABLED = "mcp_enabled"
         private const val KEY_APP_LOCK = "app_lock"
         private const val KEY_EXTERNAL_TRIGGER = "external_trigger"
+        private const val KEY_RECENT_TRIGGERS = "recent_triggers"
+        private const val KEY_AUTOMATIONS = "automations"
+        private const val KEY_ANNOUNCE_RESULTS = "announce_results"
+        private const val KEY_AUTOMATION_LOG = "automation_log"
         private const val KEY_TODAY_SNAPSHOT = "widget_today"
         private const val KEY_MCP_SYNC_ALLOWED = "mcp_sync_allowed"
         private const val KEY_CHANGES_TOKEN_PREFIX = "changes_token_"
@@ -342,12 +346,22 @@ class PreferencesManager(context: Context) {
     }
 
     /** When the tile, widget or broadcast last started a sync (see SyncTrigger). */
-    fun getLastTriggerTime(): Long? =
-        prefs.getLong(KEY_LAST_TRIGGER_TIME, -1L).takeIf { it >= 0 }
+    fun getLastTriggerTime(target: String = ""): Long? =
+        prefs.getLong(triggerKey(target), -1L).takeIf { it >= 0 }
 
-    fun setLastTriggerTime(timestamp: Long) {
-        prefs.edit().putLong(KEY_LAST_TRIGGER_TIME, timestamp).apply()
+    fun setLastTriggerTime(timestamp: Long, target: String = "") {
+        prefs.edit().putLong(triggerKey(target), timestamp).apply()
     }
+
+    fun getRecentTriggers(): List<Long> =
+        prefs.getString(KEY_RECENT_TRIGGERS, "").orEmpty().split(",").mapNotNull { it.toLongOrNull() }
+
+    fun setRecentTriggers(times: List<Long>) {
+        prefs.edit().putString(KEY_RECENT_TRIGGERS, times.joinToString(",")).apply()
+    }
+
+    /** Empty target: the old key, so a limit that is running stays. */
+    private fun triggerKey(target: String) = if (target.isEmpty()) KEY_LAST_TRIGGER_TIME else "${KEY_LAST_TRIGGER_TIME}_$target"
 
     fun getLastSyncSummary(): String? {
         return prefs.getString(KEY_LAST_SYNC_SUMMARY, null)
@@ -412,6 +426,28 @@ class PreferencesManager(context: Context) {
 
     fun setExternalTriggerAllowed(allowed: Boolean) {
         prefs.edit().putBoolean(KEY_EXTERNAL_TRIGGER, allowed).apply()
+    }
+
+    /** The named automations the user saved. */
+    fun getAutomations(): List<Automation> =
+        runCatching { Json.decodeFromString<List<Automation>>(prefs.getString(KEY_AUTOMATIONS, null) ?: "[]") }.getOrDefault(emptyList())
+
+    fun setAutomations(list: List<Automation>) {
+        prefs.edit().putString(KEY_AUTOMATIONS, Json.encodeToString(list)).apply()
+    }
+
+    /** Tell Tasker and MacroDroid how each sync ended (see [SyncEvents]). Off by default. */
+    fun isAnnounceResultsEnabled(): Boolean = prefs.getBoolean(KEY_ANNOUNCE_RESULTS, false)
+
+    fun setAnnounceResultsEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_ANNOUNCE_RESULTS, enabled).apply()
+    }
+
+    /** The automation log as JSON. See [AutomationLog]. */
+    fun getAutomationLogJson(): String = prefs.getString(KEY_AUTOMATION_LOG, "[]") ?: "[]"
+
+    fun setAutomationLogJson(json: String) {
+        prefs.edit().putString(KEY_AUTOMATION_LOG, json).apply()
     }
 
     fun isAppLockEnabled(): Boolean = prefs.getBoolean(KEY_APP_LOCK, false)

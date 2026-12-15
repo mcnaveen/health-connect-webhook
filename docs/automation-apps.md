@@ -83,6 +83,7 @@ context.sendBroadcast(
 )
 ```
 
+- `webhooks`: optional comma list of webhook names (or the URL, for a webhook with no name). If you leave it out, all enabled webhooks get the data. A name that matches no enabled webhook cancels the sync.
 - `types`: comma list of names from the list below. If you leave it out, all types that the
   user enabled in HC Webhook sync.
 - Names are not case-sensitive. `-` or a space works like `_`.
@@ -132,3 +133,29 @@ adb logcat -s SyncTriggerReceiver TaskerFireReceiver
 
 Log lines: `Sync started`, `Ignored: under a minute since the last trigger`, `Ignored: no known
 data type`, `Ignored: other apps may not start syncs`.
+
+
+## React to a sync result
+
+Turn on "Tell other apps about syncs" in Automation. After each sync, HC Webhook sends the broadcast
+`com.hcwebhook.app.ACTION_SYNC_RESULT`. Any app can listen. It holds no health data and no URL.
+
+Extras:
+- `status`: `success`, `no_data` or `failed`.
+- `source`: what started the sync, e.g. `auto`, `manual`, `intent`, `tile`, `widget`.
+- `items`: how many records went out. 0 for `failed` and `no_data`.
+- `reason`: only for `failed`. The error class, e.g. `IOException`.
+
+Tasker: Event, System, Intent Received. Action `com.hcwebhook.app.ACTION_SYNC_RESULT`. Add a condition on `%status`.
+MacroDroid: Trigger, Device Events, Intent Received. Same action.
+
+Your own app: register a receiver in code while your app runs.
+
+```kotlin
+val filter = IntentFilter("com.hcwebhook.app.ACTION_SYNC_RESULT")
+ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
+// in onReceive: intent.getStringExtra("status"), intent.getIntExtra("items", 0)
+```
+
+Android 8 and newer do not deliver a general broadcast to a receiver that is only in the manifest. Register the
+receiver in code while your app runs, for example in a foreground service.
