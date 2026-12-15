@@ -52,6 +52,19 @@ object SyncTrigger {
         return raw.split(',').filter { it.isNotBlank() }.mapNotNull(::parseType).distinct()
     }
 
+    /** The name of a type in the intent API, e.g. "heart_rate". The app shows it, so nobody guesses. */
+    fun apiName(type: HealthDataType): String = type.name.lowercase()
+
+    /** Value for the "types" extra. Empty selection: null, the extra is left out and all enabled types sync. */
+    fun typesExtra(types: Collection<HealthDataType>): String? =
+        types.map(::apiName).sorted().joinToString(",").ifEmpty { null }
+
+    fun adbCommand(packageName: String, types: Collection<HealthDataType>): String =
+        buildString {
+            append("adb shell am broadcast -a $ACTION_SYNC -p $packageName")
+            typesExtra(types)?.let { append(" --es $EXTRA_TYPES $it") }
+        }
+
     private fun isLoopback(url: String): Boolean {
         // A gRPC target may be a bare host:port, which needs "//" to parse.
         val target = url.trim().let { if ("://" in it) it else "//$it" }

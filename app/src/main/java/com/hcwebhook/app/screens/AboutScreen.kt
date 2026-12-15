@@ -59,6 +59,7 @@ fun AboutScreen(
     onOpenNotificationsSettings: () -> Unit = {},
     onOpenSettingsBackup: () -> Unit = {},
     onOpenChangelog: () -> Unit = {},
+    onOpenAutomation: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val preferencesManager = remember { PreferencesManager(context) }
@@ -166,6 +167,18 @@ fun AboutScreen(
                         summary = stringResource(R.string.about_settings_backup_desc),
                         chevron = true,
                         onClick = onOpenSettingsBackup,
+                    )
+                }
+            }
+
+            Group(title = stringResource(R.string.automation_title), modifier = Modifier.padding(top = 20.dp)) {
+                item {
+                    SettingRow(
+                        icon = Icons.Filled.PlayArrow,
+                        title = stringResource(R.string.automation_title),
+                        summary = stringResource(R.string.automation_desc),
+                        chevron = true,
+                        onClick = onOpenAutomation,
                     )
                 }
             }

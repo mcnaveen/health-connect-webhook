@@ -24,6 +24,7 @@ import com.hcwebhook.app.screens.LocalHttpSettingsScreen
 import com.hcwebhook.app.screens.LogsScreen
 import com.hcwebhook.app.screens.NotificationsScreen
 import com.hcwebhook.app.screens.OnboardingScreen
+import com.hcwebhook.app.screens.AutomationScreen
 import com.hcwebhook.app.screens.SettingsBackupScreen
 import com.hcwebhook.app.screens.WebhooksScreen
 import com.hcwebhook.app.screens.WhatsNewSheet
@@ -151,6 +152,7 @@ class MainActivity : AppCompatActivity() {
         var showLocalHttpSettings by remember { mutableStateOf(false) }
         var showNotificationsSettings by remember { mutableStateOf(false) }
         var showSettingsBackup by remember { mutableStateOf(false) }
+        var showAutomation by remember { mutableStateOf(false) }
         var showChangelog by remember { mutableStateOf(false) }
         var showDataTypes by remember { mutableStateOf(false) }
         var showIntegrations by remember { mutableStateOf(false) }
@@ -214,7 +216,7 @@ class MainActivity : AppCompatActivity() {
 
         Scaffold(
             bottomBar = {
-                if (!showDashboard && !showLocalHttpSettings && !showNotificationsSettings && !showSettingsBackup && !showChangelog && !showDataTypes && !showIntegrations) {
+                if (!showDashboard && !showLocalHttpSettings && !showNotificationsSettings && !showSettingsBackup && !showAutomation && !showChangelog && !showDataTypes && !showIntegrations) {
                     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                         bottomNavItems.forEach { screen ->
                             NavigationBarItem(
@@ -241,6 +243,8 @@ class MainActivity : AppCompatActivity() {
                     showNotificationsSettings = false
                 } else if (showSettingsBackup) {
                     showSettingsBackup = false
+                } else if (showAutomation) {
+                    showAutomation = false
                 } else if (showChangelog) {
                     showChangelog = false
                 } else if (selectedScreen != NavigationScreen.Home) {
@@ -275,6 +279,8 @@ class MainActivity : AppCompatActivity() {
                     NotificationsScreen(onBack = { showNotificationsSettings = false })
                 } else if (showSettingsBackup) {
                     SettingsBackupScreen(onBack = { showSettingsBackup = false })
+                } else if (showAutomation) {
+                    AutomationScreen(onBack = { showAutomation = false })
                 } else if (showChangelog) {
                     ChangelogScreen(onBack = { showChangelog = false })
                 } else {
@@ -301,6 +307,7 @@ class MainActivity : AppCompatActivity() {
                                 onOpenNotificationsSettings = { showNotificationsSettings = true },
                                 onOpenSettingsBackup = { showSettingsBackup = true },
                                 onOpenChangelog = { showChangelog = true },
+                                onOpenAutomation = { showAutomation = true },
                             )
                         }
                     }

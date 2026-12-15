@@ -66,4 +66,25 @@ class SyncTriggerTest {
         assertEquals(listOf(HealthDataType.SLEEP), SyncTrigger.parseTypes("sleep,nope"))
         assertEquals(emptyList<HealthDataType>(), SyncTrigger.parseTypes("nope"))
     }
+
+    @Test
+    fun adbCommand_listsSortedTypes_andRoundTrips() {
+        val cmd = SyncTrigger.adbCommand("com.hcwebhook.app", listOf(HealthDataType.STEPS, HealthDataType.HEART_RATE))
+        assertEquals(
+            "adb shell am broadcast -a com.hcwebhook.app.ACTION_SYNC -p com.hcwebhook.app --es types heart_rate,steps",
+            cmd,
+        )
+        assertEquals(
+            listOf(HealthDataType.HEART_RATE, HealthDataType.STEPS),
+            SyncTrigger.parseTypes(SyncTrigger.typesExtra(listOf(HealthDataType.STEPS, HealthDataType.HEART_RATE))),
+        )
+    }
+
+    @Test
+    fun adbCommand_withoutTypes_hasNoExtra() {
+        assertEquals(
+            "adb shell am broadcast -a com.hcwebhook.app.ACTION_SYNC -p com.hcwebhook.app",
+            SyncTrigger.adbCommand("com.hcwebhook.app", emptyList()),
+        )
+    }
 }

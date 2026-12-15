@@ -37,7 +37,8 @@ a minute of the last accepted one is ignored (the tile says "Try again in a minu
 
   The package is required: Android does not deliver the broadcast without it.
 
-  **Choose data types.** Add the string extra `types` with a comma list to sync only
+  **Choose data types.** In the app, open **Settings → Automation**: pick types and copy
+  the ready intent (adb, Tasker, MacroDroid). Or add the string extra `types` with a comma list to sync only
   those types. Without it, all enabled types sync. Names are the type names in lower
   case, for example `steps`, `sleep`, `heart_rate`, `heart_rate_variability`,
   `active_calories`, `weight`, `blood_pressure`, `exercise`. The filter only narrows:

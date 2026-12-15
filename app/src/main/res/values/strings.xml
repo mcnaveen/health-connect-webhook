@@ -522,6 +522,19 @@
     <string name="webhooks_notify_all_hint">Notify after every sync.</string>
     <string name="webhooks_notify_failures_hint">Notify after every failed sync.</string>
     <string name="webhooks_notify_recovery_hint">Notify when sync fails. Notify again when it works.</string>
+    <string name="automation_title">Automation</string>
+    <string name="automation_desc">Pick data types and copy a ready intent for Tasker, MacroDroid or adb</string>
+    <string name="automation_intro">Pick the types to sync. Then copy the intent into your automation app. With no type picked, all enabled types sync.</string>
+    <string name="automation_no_types">No data types are enabled. Enable some in the app first.</string>
+    <string name="automation_adb">adb command</string>
+    <string name="automation_tasker">Tasker / MacroDroid</string>
+    <string name="automation_tasker_fields">Action: %1$s\nPackage: %2$s\nTarget: Broadcast Receiver\nExtra: %3$s</string>
+    <string name="automation_no_extra">(no extra: all enabled types)</string>
+    <string name="automation_copy">Copy</string>
+    <string name="automation_copied">Copied</string>
+    <string name="automation_test">Run now</string>
+    <string name="automation_test_started">Sync started</string>
+    <string name="automation_test_limit">Try again in a minute</string>
 </resources>
 
 
