@@ -603,51 +603,52 @@ class HealthConnectManager(private val context: Context) {
 
             // Changed records can be older than the window. Read their days too, then drop
             // the copies that the two reads share where they overlap.
-            suspend fun <T> withChangedDays(type: HealthDataType, read: suspend (Instant, Instant) -> List<T>): List<T> {
+            suspend fun <T> withChangedDays(type: HealthDataType, read: suspend (Instant, Instant, Instant?) -> List<T>): List<T> {
+                val lastSync = lastSyncTimestamps[type]
                 val extraWindows = changedDayWindows(changed(type), startTime, endTime, ZoneId.systemDefault())
-                if (extraWindows.isEmpty()) return read(startTime, endTime)
-                return (extraWindows.flatMap { (s, e) -> read(s, e) } + read(startTime, endTime)).distinct()
+                if (extraWindows.isEmpty()) return read(startTime, endTime, lastSync)
+                return (extraWindows.flatMap { (s, e) -> read(s, e, lastSync ?: NO_CURSOR_OLD_DAYS) } + read(startTime, endTime, lastSync)).distinct()
             }
 
             val stepsData = if (HealthDataType.STEPS in enabledTypes)
-                attributed(HealthDataType.STEPS) { withChangedDays(HealthDataType.STEPS) { s, e -> readStepsData(s, e, lastSyncTimestamps[HealthDataType.STEPS], resolution(HealthDataType.STEPS), changed(HealthDataType.STEPS), dedupBuckets) } } else emptyList()
+                attributed(HealthDataType.STEPS) { withChangedDays(HealthDataType.STEPS) { s, e, ls -> readStepsData(s, e, ls, resolution(HealthDataType.STEPS), changed(HealthDataType.STEPS), dedupBuckets) } } else emptyList()
             val sleepData = if (HealthDataType.SLEEP in enabledTypes)
-                attributed(HealthDataType.SLEEP) { withChangedDays(HealthDataType.SLEEP) { s, e -> readSleepData(s, e, lastSyncTimestamps[HealthDataType.SLEEP], resolution(HealthDataType.SLEEP), changed(HealthDataType.SLEEP)) } } else emptyList()
+                attributed(HealthDataType.SLEEP) { withChangedDays(HealthDataType.SLEEP) { s, e, ls -> readSleepData(s, e, ls, resolution(HealthDataType.SLEEP), changed(HealthDataType.SLEEP)) } } else emptyList()
             val heartRateData = if (HealthDataType.HEART_RATE in enabledTypes)
-                attributed(HealthDataType.HEART_RATE) { withChangedDays(HealthDataType.HEART_RATE) { s, e -> readHeartRateData(s, e, lastSyncTimestamps[HealthDataType.HEART_RATE], resolution(HealthDataType.HEART_RATE), changed(HealthDataType.HEART_RATE)) } } else emptyList()
+                attributed(HealthDataType.HEART_RATE) { withChangedDays(HealthDataType.HEART_RATE) { s, e, ls -> readHeartRateData(s, e, ls, resolution(HealthDataType.HEART_RATE), changed(HealthDataType.HEART_RATE)) } } else emptyList()
             val heartRateVariabilityData = if (HealthDataType.HEART_RATE_VARIABILITY in enabledTypes)
-                attributed(HealthDataType.HEART_RATE_VARIABILITY) { withChangedDays(HealthDataType.HEART_RATE_VARIABILITY) { s, e -> readHeartRateVariabilityData(s, e, lastSyncTimestamps[HealthDataType.HEART_RATE_VARIABILITY], resolution(HealthDataType.HEART_RATE_VARIABILITY), changed(HealthDataType.HEART_RATE_VARIABILITY)) } } else emptyList()
+                attributed(HealthDataType.HEART_RATE_VARIABILITY) { withChangedDays(HealthDataType.HEART_RATE_VARIABILITY) { s, e, ls -> readHeartRateVariabilityData(s, e, ls, resolution(HealthDataType.HEART_RATE_VARIABILITY), changed(HealthDataType.HEART_RATE_VARIABILITY)) } } else emptyList()
             val distanceData = if (HealthDataType.DISTANCE in enabledTypes)
-                attributed(HealthDataType.DISTANCE) { withChangedDays(HealthDataType.DISTANCE) { s, e -> readDistanceData(s, e, lastSyncTimestamps[HealthDataType.DISTANCE], resolution(HealthDataType.DISTANCE), changed(HealthDataType.DISTANCE), dedupBuckets) } } else emptyList()
+                attributed(HealthDataType.DISTANCE) { withChangedDays(HealthDataType.DISTANCE) { s, e, ls -> readDistanceData(s, e, ls, resolution(HealthDataType.DISTANCE), changed(HealthDataType.DISTANCE), dedupBuckets) } } else emptyList()
             val activeCaloriesData = if (HealthDataType.ACTIVE_CALORIES in enabledTypes)
-                attributed(HealthDataType.ACTIVE_CALORIES) { withChangedDays(HealthDataType.ACTIVE_CALORIES) { s, e -> readActiveCaloriesData(s, e, lastSyncTimestamps[HealthDataType.ACTIVE_CALORIES], resolution(HealthDataType.ACTIVE_CALORIES), changed(HealthDataType.ACTIVE_CALORIES), dedupBuckets) } } else emptyList()
+                attributed(HealthDataType.ACTIVE_CALORIES) { withChangedDays(HealthDataType.ACTIVE_CALORIES) { s, e, ls -> readActiveCaloriesData(s, e, ls, resolution(HealthDataType.ACTIVE_CALORIES), changed(HealthDataType.ACTIVE_CALORIES), dedupBuckets) } } else emptyList()
             val totalCaloriesData = if (HealthDataType.TOTAL_CALORIES in enabledTypes)
-                attributed(HealthDataType.TOTAL_CALORIES) { withChangedDays(HealthDataType.TOTAL_CALORIES) { s, e -> readTotalCaloriesData(s, e, lastSyncTimestamps[HealthDataType.TOTAL_CALORIES], resolution(HealthDataType.TOTAL_CALORIES), changed(HealthDataType.TOTAL_CALORIES)) } } else emptyList()
+                attributed(HealthDataType.TOTAL_CALORIES) { withChangedDays(HealthDataType.TOTAL_CALORIES) { s, e, ls -> readTotalCaloriesData(s, e, ls, resolution(HealthDataType.TOTAL_CALORIES), changed(HealthDataType.TOTAL_CALORIES)) } } else emptyList()
             val weightData = if (HealthDataType.WEIGHT in enabledTypes)
-                attributed(HealthDataType.WEIGHT) { withChangedDays(HealthDataType.WEIGHT) { s, e -> readWeightData(s, e, lastSyncTimestamps[HealthDataType.WEIGHT], changed(HealthDataType.WEIGHT)) } } else emptyList()
+                attributed(HealthDataType.WEIGHT) { withChangedDays(HealthDataType.WEIGHT) { s, e, ls -> readWeightData(s, e, ls, changed(HealthDataType.WEIGHT)) } } else emptyList()
             val heightData = if (HealthDataType.HEIGHT in enabledTypes)
-                attributed(HealthDataType.HEIGHT) { withChangedDays(HealthDataType.HEIGHT) { s, e -> readHeightData(s, e, lastSyncTimestamps[HealthDataType.HEIGHT], changed(HealthDataType.HEIGHT)) } } else emptyList()
+                attributed(HealthDataType.HEIGHT) { withChangedDays(HealthDataType.HEIGHT) { s, e, ls -> readHeightData(s, e, ls, changed(HealthDataType.HEIGHT)) } } else emptyList()
             val bloodPressureData = if (HealthDataType.BLOOD_PRESSURE in enabledTypes)
-                attributed(HealthDataType.BLOOD_PRESSURE) { withChangedDays(HealthDataType.BLOOD_PRESSURE) { s, e -> readBloodPressureData(s, e, lastSyncTimestamps[HealthDataType.BLOOD_PRESSURE], changed(HealthDataType.BLOOD_PRESSURE)) } } else emptyList()
+                attributed(HealthDataType.BLOOD_PRESSURE) { withChangedDays(HealthDataType.BLOOD_PRESSURE) { s, e, ls -> readBloodPressureData(s, e, ls, changed(HealthDataType.BLOOD_PRESSURE)) } } else emptyList()
             val bloodGlucoseData = if (HealthDataType.BLOOD_GLUCOSE in enabledTypes)
-                attributed(HealthDataType.BLOOD_GLUCOSE) { withChangedDays(HealthDataType.BLOOD_GLUCOSE) { s, e -> readBloodGlucoseData(s, e, lastSyncTimestamps[HealthDataType.BLOOD_GLUCOSE], changed(HealthDataType.BLOOD_GLUCOSE)) } } else emptyList()
+                attributed(HealthDataType.BLOOD_GLUCOSE) { withChangedDays(HealthDataType.BLOOD_GLUCOSE) { s, e, ls -> readBloodGlucoseData(s, e, ls, changed(HealthDataType.BLOOD_GLUCOSE)) } } else emptyList()
             val oxygenSaturationData = if (HealthDataType.OXYGEN_SATURATION in enabledTypes)
-                attributed(HealthDataType.OXYGEN_SATURATION) { withChangedDays(HealthDataType.OXYGEN_SATURATION) { s, e -> readOxygenSaturationData(s, e, lastSyncTimestamps[HealthDataType.OXYGEN_SATURATION], resolution(HealthDataType.OXYGEN_SATURATION), changed(HealthDataType.OXYGEN_SATURATION)) } } else emptyList()
+                attributed(HealthDataType.OXYGEN_SATURATION) { withChangedDays(HealthDataType.OXYGEN_SATURATION) { s, e, ls -> readOxygenSaturationData(s, e, ls, resolution(HealthDataType.OXYGEN_SATURATION), changed(HealthDataType.OXYGEN_SATURATION)) } } else emptyList()
             val bodyTemperatureData = if (HealthDataType.BODY_TEMPERATURE in enabledTypes)
-                attributed(HealthDataType.BODY_TEMPERATURE) { withChangedDays(HealthDataType.BODY_TEMPERATURE) { s, e -> readBodyTemperatureData(s, e, lastSyncTimestamps[HealthDataType.BODY_TEMPERATURE], changed(HealthDataType.BODY_TEMPERATURE)) } } else emptyList()
+                attributed(HealthDataType.BODY_TEMPERATURE) { withChangedDays(HealthDataType.BODY_TEMPERATURE) { s, e, ls -> readBodyTemperatureData(s, e, ls, changed(HealthDataType.BODY_TEMPERATURE)) } } else emptyList()
             val skinTemperatureData = if (HealthDataType.SKIN_TEMPERATURE in enabledTypes)
-                attributed(HealthDataType.SKIN_TEMPERATURE) { withChangedDays(HealthDataType.SKIN_TEMPERATURE) { s, e -> readSkinTemperatureData(s, e, lastSyncTimestamps[HealthDataType.SKIN_TEMPERATURE], resolution(HealthDataType.SKIN_TEMPERATURE), changed(HealthDataType.SKIN_TEMPERATURE)) } } else emptyList()
+                attributed(HealthDataType.SKIN_TEMPERATURE) { withChangedDays(HealthDataType.SKIN_TEMPERATURE) { s, e, ls -> readSkinTemperatureData(s, e, ls, resolution(HealthDataType.SKIN_TEMPERATURE), changed(HealthDataType.SKIN_TEMPERATURE)) } } else emptyList()
             val respiratoryRateData = if (HealthDataType.RESPIRATORY_RATE in enabledTypes)
-                attributed(HealthDataType.RESPIRATORY_RATE) { withChangedDays(HealthDataType.RESPIRATORY_RATE) { s, e -> readRespiratoryRateData(s, e, lastSyncTimestamps[HealthDataType.RESPIRATORY_RATE], resolution(HealthDataType.RESPIRATORY_RATE), changed(HealthDataType.RESPIRATORY_RATE)) } } else emptyList()
+                attributed(HealthDataType.RESPIRATORY_RATE) { withChangedDays(HealthDataType.RESPIRATORY_RATE) { s, e, ls -> readRespiratoryRateData(s, e, ls, resolution(HealthDataType.RESPIRATORY_RATE), changed(HealthDataType.RESPIRATORY_RATE)) } } else emptyList()
             val restingHeartRateData = if (HealthDataType.RESTING_HEART_RATE in enabledTypes)
-                attributed(HealthDataType.RESTING_HEART_RATE) { withChangedDays(HealthDataType.RESTING_HEART_RATE) { s, e -> readRestingHeartRateData(s, e, lastSyncTimestamps[HealthDataType.RESTING_HEART_RATE], changed(HealthDataType.RESTING_HEART_RATE)) } } else emptyList()
+                attributed(HealthDataType.RESTING_HEART_RATE) { withChangedDays(HealthDataType.RESTING_HEART_RATE) { s, e, ls -> readRestingHeartRateData(s, e, ls, changed(HealthDataType.RESTING_HEART_RATE)) } } else emptyList()
             val exerciseData = if (HealthDataType.EXERCISE in enabledTypes)
                 attributed(HealthDataType.EXERCISE) {
-                    withChangedDays(HealthDataType.EXERCISE) { s, e ->
+                    withChangedDays(HealthDataType.EXERCISE) { s, e, ls ->
                         readExerciseData(
                             s,
                             e,
-                            lastSyncTimestamps[HealthDataType.EXERCISE],
+                            ls,
                             HealthDataType.DISTANCE in enabledTypes,
                             HealthDataType.STEPS in enabledTypes,
                             changed(HealthDataType.EXERCISE),
@@ -656,38 +657,38 @@ class HealthConnectManager(private val context: Context) {
                     }
                 } else emptyList()
             val hydrationData = if (HealthDataType.HYDRATION in enabledTypes)
-                attributed(HealthDataType.HYDRATION) { withChangedDays(HealthDataType.HYDRATION) { s, e -> readHydrationData(s, e, lastSyncTimestamps[HealthDataType.HYDRATION], resolution(HealthDataType.HYDRATION), changed(HealthDataType.HYDRATION)) } } else emptyList()
+                attributed(HealthDataType.HYDRATION) { withChangedDays(HealthDataType.HYDRATION) { s, e, ls -> readHydrationData(s, e, ls, resolution(HealthDataType.HYDRATION), changed(HealthDataType.HYDRATION)) } } else emptyList()
             val nutritionData = if (HealthDataType.NUTRITION in enabledTypes)
-                attributed(HealthDataType.NUTRITION) { withChangedDays(HealthDataType.NUTRITION) { s, e -> readNutritionData(s, e, lastSyncTimestamps[HealthDataType.NUTRITION], resolution(HealthDataType.NUTRITION), changed(HealthDataType.NUTRITION)) } } else emptyList()
+                attributed(HealthDataType.NUTRITION) { withChangedDays(HealthDataType.NUTRITION) { s, e, ls -> readNutritionData(s, e, ls, resolution(HealthDataType.NUTRITION), changed(HealthDataType.NUTRITION)) } } else emptyList()
             val basalMetabolicRateData = if (HealthDataType.BASAL_METABOLIC_RATE in enabledTypes)
-                attributed(HealthDataType.BASAL_METABOLIC_RATE) { withChangedDays(HealthDataType.BASAL_METABOLIC_RATE) { s, e -> readBasalMetabolicRateData(s, e, lastSyncTimestamps[HealthDataType.BASAL_METABOLIC_RATE], changed(HealthDataType.BASAL_METABOLIC_RATE)) } } else emptyList()
+                attributed(HealthDataType.BASAL_METABOLIC_RATE) { withChangedDays(HealthDataType.BASAL_METABOLIC_RATE) { s, e, ls -> readBasalMetabolicRateData(s, e, ls, changed(HealthDataType.BASAL_METABOLIC_RATE)) } } else emptyList()
             val bodyFatData = if (HealthDataType.BODY_FAT in enabledTypes)
-                attributed(HealthDataType.BODY_FAT) { withChangedDays(HealthDataType.BODY_FAT) { s, e -> readBodyFatData(s, e, lastSyncTimestamps[HealthDataType.BODY_FAT], changed(HealthDataType.BODY_FAT)) } } else emptyList()
+                attributed(HealthDataType.BODY_FAT) { withChangedDays(HealthDataType.BODY_FAT) { s, e, ls -> readBodyFatData(s, e, ls, changed(HealthDataType.BODY_FAT)) } } else emptyList()
             val leanBodyMassData = if (HealthDataType.LEAN_BODY_MASS in enabledTypes)
-                attributed(HealthDataType.LEAN_BODY_MASS) { withChangedDays(HealthDataType.LEAN_BODY_MASS) { s, e -> readLeanBodyMassData(s, e, lastSyncTimestamps[HealthDataType.LEAN_BODY_MASS], changed(HealthDataType.LEAN_BODY_MASS)) } } else emptyList()
+                attributed(HealthDataType.LEAN_BODY_MASS) { withChangedDays(HealthDataType.LEAN_BODY_MASS) { s, e, ls -> readLeanBodyMassData(s, e, ls, changed(HealthDataType.LEAN_BODY_MASS)) } } else emptyList()
             val bodyWaterMassData = if (HealthDataType.BODY_WATER_MASS in enabledTypes)
-                attributed(HealthDataType.BODY_WATER_MASS) { withChangedDays(HealthDataType.BODY_WATER_MASS) { s, e -> readBodyWaterMassData(s, e, lastSyncTimestamps[HealthDataType.BODY_WATER_MASS], changed(HealthDataType.BODY_WATER_MASS)) } } else emptyList()
+                attributed(HealthDataType.BODY_WATER_MASS) { withChangedDays(HealthDataType.BODY_WATER_MASS) { s, e, ls -> readBodyWaterMassData(s, e, ls, changed(HealthDataType.BODY_WATER_MASS)) } } else emptyList()
             val vo2MaxData = if (HealthDataType.VO2_MAX in enabledTypes)
-                attributed(HealthDataType.VO2_MAX) { withChangedDays(HealthDataType.VO2_MAX) { s, e -> readVo2MaxData(s, e, lastSyncTimestamps[HealthDataType.VO2_MAX], changed(HealthDataType.VO2_MAX)) } } else emptyList()
+                attributed(HealthDataType.VO2_MAX) { withChangedDays(HealthDataType.VO2_MAX) { s, e, ls -> readVo2MaxData(s, e, ls, changed(HealthDataType.VO2_MAX)) } } else emptyList()
             val boneMassData = if (HealthDataType.BONE_MASS in enabledTypes)
-                attributed(HealthDataType.BONE_MASS) { withChangedDays(HealthDataType.BONE_MASS) { s, e -> readBoneMassData(s, e, lastSyncTimestamps[HealthDataType.BONE_MASS], changed(HealthDataType.BONE_MASS)) } } else emptyList()
+                attributed(HealthDataType.BONE_MASS) { withChangedDays(HealthDataType.BONE_MASS) { s, e, ls -> readBoneMassData(s, e, ls, changed(HealthDataType.BONE_MASS)) } } else emptyList()
             val menstruationFlowData = if (HealthDataType.MENSTRUATION_FLOW in enabledTypes)
-                attributed(HealthDataType.MENSTRUATION_FLOW) { withChangedDays(HealthDataType.MENSTRUATION_FLOW) { s, e -> readMenstruationFlowData(s, e, lastSyncTimestamps[HealthDataType.MENSTRUATION_FLOW], changed(HealthDataType.MENSTRUATION_FLOW)) } } else emptyList()
+                attributed(HealthDataType.MENSTRUATION_FLOW) { withChangedDays(HealthDataType.MENSTRUATION_FLOW) { s, e, ls -> readMenstruationFlowData(s, e, ls, changed(HealthDataType.MENSTRUATION_FLOW)) } } else emptyList()
             val menstruationPeriodData = if (HealthDataType.MENSTRUATION_PERIOD in enabledTypes)
-                attributed(HealthDataType.MENSTRUATION_PERIOD) { withChangedDays(HealthDataType.MENSTRUATION_PERIOD) { s, e -> readMenstruationPeriodData(s, e, lastSyncTimestamps[HealthDataType.MENSTRUATION_PERIOD], changed(HealthDataType.MENSTRUATION_PERIOD)) } } else emptyList()
+                attributed(HealthDataType.MENSTRUATION_PERIOD) { withChangedDays(HealthDataType.MENSTRUATION_PERIOD) { s, e, ls -> readMenstruationPeriodData(s, e, ls, changed(HealthDataType.MENSTRUATION_PERIOD)) } } else emptyList()
             val intermenstrualBleedingData = if (HealthDataType.INTERMENSTRUAL_BLEEDING in enabledTypes)
-                attributed(HealthDataType.INTERMENSTRUAL_BLEEDING) { withChangedDays(HealthDataType.INTERMENSTRUAL_BLEEDING) { s, e -> readIntermenstrualBleedingData(s, e, lastSyncTimestamps[HealthDataType.INTERMENSTRUAL_BLEEDING], changed(HealthDataType.INTERMENSTRUAL_BLEEDING)) } } else emptyList()
+                attributed(HealthDataType.INTERMENSTRUAL_BLEEDING) { withChangedDays(HealthDataType.INTERMENSTRUAL_BLEEDING) { s, e, ls -> readIntermenstrualBleedingData(s, e, ls, changed(HealthDataType.INTERMENSTRUAL_BLEEDING)) } } else emptyList()
             val ovulationTestData = if (HealthDataType.OVULATION_TEST in enabledTypes)
-                attributed(HealthDataType.OVULATION_TEST) { withChangedDays(HealthDataType.OVULATION_TEST) { s, e -> readOvulationTestData(s, e, lastSyncTimestamps[HealthDataType.OVULATION_TEST], changed(HealthDataType.OVULATION_TEST)) } } else emptyList()
+                attributed(HealthDataType.OVULATION_TEST) { withChangedDays(HealthDataType.OVULATION_TEST) { s, e, ls -> readOvulationTestData(s, e, ls, changed(HealthDataType.OVULATION_TEST)) } } else emptyList()
             val cervicalMucusData = if (HealthDataType.CERVICAL_MUCUS in enabledTypes)
-                attributed(HealthDataType.CERVICAL_MUCUS) { withChangedDays(HealthDataType.CERVICAL_MUCUS) { s, e -> readCervicalMucusData(s, e, lastSyncTimestamps[HealthDataType.CERVICAL_MUCUS], changed(HealthDataType.CERVICAL_MUCUS)) } } else emptyList()
+                attributed(HealthDataType.CERVICAL_MUCUS) { withChangedDays(HealthDataType.CERVICAL_MUCUS) { s, e, ls -> readCervicalMucusData(s, e, ls, changed(HealthDataType.CERVICAL_MUCUS)) } } else emptyList()
             val sexualActivityData = if (HealthDataType.SEXUAL_ACTIVITY in enabledTypes)
-                attributed(HealthDataType.SEXUAL_ACTIVITY) { withChangedDays(HealthDataType.SEXUAL_ACTIVITY) { s, e -> readSexualActivityData(s, e, lastSyncTimestamps[HealthDataType.SEXUAL_ACTIVITY], changed(HealthDataType.SEXUAL_ACTIVITY)) } } else emptyList()
+                attributed(HealthDataType.SEXUAL_ACTIVITY) { withChangedDays(HealthDataType.SEXUAL_ACTIVITY) { s, e, ls -> readSexualActivityData(s, e, ls, changed(HealthDataType.SEXUAL_ACTIVITY)) } } else emptyList()
             val basalBodyTemperatureData = if (HealthDataType.BASAL_BODY_TEMPERATURE in enabledTypes)
-                attributed(HealthDataType.BASAL_BODY_TEMPERATURE) { withChangedDays(HealthDataType.BASAL_BODY_TEMPERATURE) { s, e -> readBasalBodyTemperatureData(s, e, lastSyncTimestamps[HealthDataType.BASAL_BODY_TEMPERATURE], changed(HealthDataType.BASAL_BODY_TEMPERATURE)) } } else emptyList()
+                attributed(HealthDataType.BASAL_BODY_TEMPERATURE) { withChangedDays(HealthDataType.BASAL_BODY_TEMPERATURE) { s, e, ls -> readBasalBodyTemperatureData(s, e, ls, changed(HealthDataType.BASAL_BODY_TEMPERATURE)) } } else emptyList()
             // Mindfulness needs a newer Health Connect; skip it where the feature is missing.
             val mindfulnessData = if (HealthDataType.MINDFULNESS in enabledTypes && isMindfulnessAvailable())
-                attributed(HealthDataType.MINDFULNESS) { withChangedDays(HealthDataType.MINDFULNESS) { s, e -> readMindfulnessData(s, e, lastSyncTimestamps[HealthDataType.MINDFULNESS], changed(HealthDataType.MINDFULNESS)) } } else emptyList()
+                attributed(HealthDataType.MINDFULNESS) { withChangedDays(HealthDataType.MINDFULNESS) { s, e, ls -> readMindfulnessData(s, e, ls, changed(HealthDataType.MINDFULNESS)) } } else emptyList()
 
             Result.success(HealthData(
                 steps = stepsData,
@@ -2668,6 +2669,12 @@ class HealthConnectManager(private val context: Context) {
         /** Buckets per aggregateGroupByDuration request: a day of 1-minute buckets is 1440. */
         private const val MAX_BUCKETS_PER_AGGREGATE = 1440
         private const val LOOKBACK_HOURS = 48L
+        /**
+         * Cursor for the older days that a changed record reopens, when a type has no last sync yet.
+         * A null cursor keeps every record, so those days would go out in full. Far in the future, it
+         * keeps only the changed records.
+         */
+        private val NO_CURSOR_OLD_DAYS: Instant = Instant.parse("2100-01-01T00:00:00Z")
 
         private const val RATE_LIMIT_MAX_ATTEMPTS = 4
         private const val RATE_LIMIT_INITIAL_DELAY_MS = 1_000L
