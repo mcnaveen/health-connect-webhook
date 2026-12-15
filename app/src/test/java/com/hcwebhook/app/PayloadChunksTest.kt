@@ -36,6 +36,16 @@ class PayloadChunksTest {
     }
 
     @Test
+    fun halving_alwaysGivesTwoPartsUntilOneItem() {
+        for (n in 2..9) {
+            val data = emptyHealthData().copy(heartRate = heartRate(n))
+            val parts = data.chunked((n + 1) / 2)
+            assertEquals(2, parts.size)
+            assertEquals(n, parts.sumOf { it.itemCount() })
+        }
+    }
+
+    @Test
     fun itemCount_includesDeletions() {
         assertEquals(6, emptyHealthData().copy(steps = steps(2), heartRate = heartRate(1), deleted = deleted(3)).itemCount())
     }
@@ -49,6 +59,42 @@ class PayloadChunksTest {
         )
 
         assertEquals(listOf("gone"), data.withoutDeletionsOfPresentRecords().deleted.map { it.id })
+    }
+
+    @Test
+    fun tooLargeReceiver_getsSmallerPartsUntilAllFit() = kotlinx.coroutines.runBlocking {
+        val data = emptyHealthData().copy(heartRate = heartRate(100))
+        val sizes = mutableListOf<Int>()
+        val out = deliverSplittingOnTooLarge(listOf(data)) { part ->
+            sizes += part.itemCount()
+            if (part.itemCount() > 10) Result.failure(HttpResponseException(413, "HTTP 413: Too Large")) else Result.success(Unit)
+        }
+
+        assertEquals(true, out.result.isSuccess)
+        assertEquals(emptyList<HealthData>(), out.unsent)
+        assertEquals(100, sizes.filter { it <= 10 }.sum())
+    }
+
+    @Test
+    fun otherFailure_keepsFailedAndLaterPartsUnsent() = kotlinx.coroutines.runBlocking {
+        val parts = emptyHealthData().copy(heartRate = heartRate(9)).chunked(3)
+        var calls = 0
+        val out = deliverSplittingOnTooLarge(parts) {
+            calls++
+            if (calls == 2) Result.failure(HttpResponseException(500, "HTTP 500")) else Result.success(Unit)
+        }
+
+        assertEquals(true, out.result.isFailure)
+        assertEquals(listOf(3, 3), out.unsent.map { it.itemCount() })
+    }
+
+    @Test
+    fun singleItemTooLarge_fails() = kotlinx.coroutines.runBlocking {
+        val one = emptyHealthData().copy(heartRate = heartRate(1))
+        val out = deliverSplittingOnTooLarge(listOf(one)) { Result.failure(HttpResponseException(413, "HTTP 413")) }
+
+        assertEquals(true, out.result.isFailure)
+        assertEquals(1, out.unsent.size)
     }
 
     private fun emptyHealthData() = HealthData(

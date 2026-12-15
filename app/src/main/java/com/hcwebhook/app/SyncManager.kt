@@ -301,13 +301,16 @@ class SyncManager(private val context: Context) {
                         result = Result.failure(Exception("Earlier payloads for ${config.url} are still waiting"))
                         missed[config] = chunks
                     } else {
-                        for ((index, chunk) in chunks.withIndex()) {
-                            val json = if (chunks.size == 1 && config.dataTypeFilter == null) fullPayload else null
-                            result = deliver(config, chunk, json)
-                            if (result.isFailure) {
-                                missed[config] = chunks.drop(index)
-                                break
-                            }
+                        // A receiver can have a body limit below one part. On HTTP 413 the part is
+                        // split in two and both halves are sent, so one big part cannot block the sync.
+                        val delivery = deliverSplittingOnTooLarge(chunks) { chunk ->
+                            val json = if (chunk === healthData && config.dataTypeFilter == null) fullPayload else null
+                            deliver(config, chunk, json)
+                        }
+                        result = delivery.result
+                        if (result.isFailure) {
+                            missed[config] = delivery.unsent
+                            Log.w(TAG, "${config.url}: ${delivery.unsent.size} parts not sent")
                         }
                     }
                     
