@@ -1,3 +1,11 @@
+=== 1.9.40 2026-12-17
+- New: add a webhook by scanning a QR code. The link can set the name, a secret and the data types.
+- New: if a scanned link needs data types that are off, you can turn them on from a list with icons.
+- New: the notification providers now have icons.
+- Fixed: a header typed in the webhook form was lost on Save if you did not tap Add Header first. It is now kept.
+- Fixed: gRPC delivery failed in the release app. It works again.
+- Changed: updated OkHttp, Kotlin and the build to Android 37. Webhook delivery works as before.
+
 === 1.9.39 2026-12-15
 - New: saved automations. Make a named automation with data types, webhooks and a time range. Other apps start it by name, and the plugin shows the saved list.
 - New: a new automation editor with a summary, an optional name, and Today and Yesterday time ranges.
