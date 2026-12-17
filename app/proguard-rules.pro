@@ -39,3 +39,11 @@
 -dontwarn com.google.protobuf.**
 -dontwarn io.grpc.**
 -dontwarn javax.annotation.**
+
+# gRPC channel providers are found by name at runtime (AndroidChannelBuilder, ServiceLoader).
+# Without these R8 removes them and gRPC delivery fails in release builds with
+# "Unable to load OkHttpChannelProvider".
+-keep class io.grpc.okhttp.OkHttpChannelProvider { *; }
+-keep class io.grpc.okhttp.OkHttpChannelBuilder { *; }
+-keep class io.grpc.internal.DnsNameResolverProvider { *; }
+-keep class io.grpc.internal.PickFirstLoadBalancerProvider { *; }

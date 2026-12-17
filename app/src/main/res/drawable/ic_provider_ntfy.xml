@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="512dp"
+    android:height="512dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+  <path
+      android:pathData="M441.8,64.8H84.7c-24.5,0 -44.6,19 -44.6,42.1l0.3,285.3 -6.7,38.4 95.6,-28.8h312.4c24.5,0 44.6,-19 44.6,-42.1V106.9c0.1,-23.2 -20,-42.1 -44.5,-42.1">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:startX="8.18"
+          android:startY="68.83"
+          android:endX="450.4"
+          android:endY="401.95"
+          android:type="linear">
+        <item android:offset="0" android:color="#FF348878"/>
+        <item android:offset="1" android:color="#FF56BDA8"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+  <path
+      android:pathData="M78.1,32.7C40.9,32.7 9,62 9,99.2l0.4,311.2 -9.4,69 127.1,-33.8L443,445.6c37.2,0 69.1,-29.3 69.1,-66.5L512.1,99.2c0,-37.2 -31.9,-66.5 -69,-66.5zM78.1,79.6L443,79.6c13.1,0 22.1,9.5 22.1,19.6L465.1,379c0,10 -9,19.8 -22.1,19.6L120.2,398.6l-64.6,19.5 0.7,-3.8 -0.4,-315.1c0,-10.1 9.1,-19.6 22.2,-19.6"
+      android:fillColor="#fff"/>
+  <path
+      android:pathData="M116.4,310.9v-34.8l73.1,-38.7c2.4,-1.2 4.6,-2.1 6.8,-2.7 2.3,-0.8 4.5,-1.4 6.3,-1.8l6,-0.6V230q-3,-0.3 -6,-1.2 -2.9,-0.6 -6.3,-1.5c-2.2,-0.8 -4.5,-1.8 -6.8,-3l-73.1,-38.7v-35.1l113,61.5v37.4z"
+      android:fillColor="#fff"/>
+  <path
+      android:pathData="M110.5,139.7v50.4l76.6,40.6 0.5,0.2 -0.5,0.2 -76.6,40.6v50.1l8.2,-4.5L235.1,254v-46.4zM122.3,161.4 L223.5,216.5L223.5,245l-101.2,55.1v-19.4l69.6,-36.8 0.1,-0.1c1.9,-1 3.8,-1.7 5.8,-2.3h0.1l0.2,-0.1c2.1,-0.7 3.9,-1.2 5.5,-1.6l11.1,-1.1v-15.2l-5.4,-0.5c-1.7,-0.2 -3.5,-0.5 -5.1,-1.1h-0.2l-0.2,-0.1c-2,-0.4 -3.9,-0.9 -5.9,-1.4 -2,-0.7 -4,-1.6 -5.9,-2.6l-0.1,-0.1 -69.6,-36.7zM274.6,298.8h120.7v32.6L274.6,331.4z"
+      android:fillColor="#fff"/>
+  <path
+      android:pathData="M268.7,292.1v46h132.4v-46zM280.4,305.5h109v19.2h-109z"
+      android:fillColor="#fff"/>
+</vector>
