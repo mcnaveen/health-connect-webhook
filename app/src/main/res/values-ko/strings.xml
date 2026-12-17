@@ -128,7 +128,7 @@
     <string name="manual_sync_confirm_title">지금 동기화하시겠습니까?</string>
     <string name="manual_sync_confirm_desc">그러면 구성된 모든 웹후크에 건강 데이터가 즉시 전송됩니다.</string>
     <string name="manual_sync_btn">지금 동기화</string>
-    <string name="action_ok">좋아요</string>
+    <string name="action_ok">확인</string>
     <string name="action_cancel">취소</string>
     <string name="manual_sync_syncing">동기화 중...</string>
     <string name="err_end_date_before_start">종료 날짜는 시작 날짜보다 크거나 같아야 합니다.</string>
@@ -164,7 +164,7 @@
     <string name="webhooks_headers_action_add_title">헤더 추가</string>
     <string name="webhooks_headers_key_label">열쇠</string>
     <string name="webhooks_headers_value_label">값</string>
-    <string name="action_save">구하다</string>
+    <string name="action_save">저장</string>
     <string name="config_perms_checking">권한 확인 중…</string>
     <string name="config_hc_not_found_title">헬스 커넥트를 찾을 수 없음</string>
     <string name="config_hc_not_found_desc">건강 데이터를 이 앱과 동기화하려면 헬스 커넥트가 필요합니다.</string>
@@ -177,7 +177,7 @@
     <string name="config_sync_mode_interval">간격</string>
     <string name="config_sync_mode_scheduled">예정됨</string>
     <string name="config_sync_interval_label">간격(분)</string>
-    <string name="config_action_update_interval">업데이트 간격</string>
+    <string name="config_action_update_interval">저장</string>
     <string name="config_toast_interval_saved">간격이 저장되었습니다.</string>
     <string name="config_toast_min_interval">최소 15분</string>
     <string name="config_action_add_schedule">일정 시간 추가</string>
@@ -207,7 +207,7 @@
     <string name="config_bg_perm_desc">일정이나 간격에 따라 데이터를 자동으로 동기화하려면 백그라운드 사용을 위한 헬스 커넥트 액세스 권한을 부여해야 합니다.</string>
     <string name="config_action_grant_bg">백그라운드 권한 부여</string>
     <string name="config_last_sync_title">마지막 동기화</string>
-    <string name="config_action_grant">권한 부여</string>
+    <string name="config_action_grant">액세스 허용</string>
     <string name="config_action_grant_short">승인하다</string>
     <string name="config_action_grant_missing">누락된 권한 부여</string>
     <string name="config_toast_error">오류: %1$s</string>
@@ -309,7 +309,7 @@
     <string name="action_clear">분명한</string>
     <string name="logs_empty">아직 로그가 없습니다.</string>
     <string name="logs_status_err">오류</string>
-    <string name="nav_home">집</string>
+    <string name="nav_home">홈</string>
     <string name="nav_webhooks">웹훅</string>
     <string name="nav_logs">로그</string>
     <string name="nav_about">설정</string>
@@ -503,4 +503,16 @@
     <string name="webhooks_notify_all_hint">동기화할 때마다 알립니다.</string>
     <string name="webhooks_notify_failures_hint">동기화가 실패할 때마다 알립니다.</string>
     <string name="webhooks_notify_recovery_hint">실패하면 알립니다. 다시 정상이 되면 한 번 더 알립니다.</string>
+    <string name="webhooks_action_scan">QR 코드 스캔</string>
+    <string name="webhooks_scan_title">QR 코드 스캔</string>
+    <string name="webhooks_scan_hint">Health Hub 기기 페이지의 QR 코드에 카메라를 맞춰 주세요.</string>
+    <string name="webhooks_scan_permission">QR 코드를 스캔하려면 카메라 접근 권한이 필요합니다. 카메라 영상은 이 휴대폰 밖으로 나가지 않습니다.</string>
+    <string name="webhooks_scan_grant">카메라 허용</string>
+    <string name="webhooks_scan_invalid">이 QR 코드는 웹훅 링크가 아닙니다.</string>
+    <string name="webhooks_scan_added">웹훅을 추가했습니다: %1$s</string>
+    <string name="webhooks_scan_enable_title">데이터 유형을 켤까요?</string>
+    <string name="webhooks_scan_enable_body">이 링크는 아래 유형을 전송합니다. \'동기화할 항목\'에서 꺼져 있어 현재는 아무것도 전송되지 않습니다.</string>
+    <string name="webhooks_scan_enable_action">모두 켜기</string>
+    <string name="webhooks_scan_enable_skip">나중에</string>
+    <string name="webhooks_scan_enable_access">켰습니다. \'동기화할 항목\'에서 Health Connect 접근 권한을 허용해 주세요.</string>
 </resources>

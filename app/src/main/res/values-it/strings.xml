@@ -129,7 +129,7 @@
     <string name="manual_sync_confirm_desc">Ciò invierà immediatamente i tuoi dati sanitari a tutti i webhook configurati.</string>
     <string name="manual_sync_btn">Sincronizza ora</string>
     <string name="action_ok">OK</string>
-    <string name="action_cancel">Cancellare</string>
+    <string name="action_cancel">Annulla</string>
     <string name="manual_sync_syncing">Sincronizzazione...</string>
     <string name="err_end_date_before_start">La data di fine deve essere maggiore o uguale alla data di inizio.</string>
     <string name="err_end_date_future">La data di fine non può essere futura.</string>
@@ -177,7 +177,7 @@
     <string name="config_sync_mode_interval">Intervallo</string>
     <string name="config_sync_mode_scheduled">Programmato</string>
     <string name="config_sync_interval_label">Intervallo (minuti)</string>
-    <string name="config_action_update_interval">Intervallo di aggiornamento</string>
+    <string name="config_action_update_interval">Salva</string>
     <string name="config_toast_interval_saved">Intervallo salvato</string>
     <string name="config_toast_min_interval">Minimo 15 minuti</string>
     <string name="config_action_add_schedule">Aggiungi orario di pianificazione</string>
@@ -205,9 +205,9 @@
     <string name="config_steps_resolution_daily">Giornaliero</string>
     <string name="config_bg_perm_title">È richiesta l\'autorizzazione in background</string>
     <string name="config_bg_perm_desc">Per sincronizzare i dati automaticamente in base a una pianificazione o a un intervallo, è necessario concedere l\'accesso a Connessione Salute per l\'utilizzo in background.</string>
-    <string name="config_action_grant_bg">Concedere l\'autorizzazione in background</string>
+    <string name="config_action_grant_bg">Consenti accesso in background</string>
     <string name="config_last_sync_title">Ultima sincronizzazione</string>
-    <string name="config_action_grant">Concedere l\'autorizzazione</string>
+    <string name="config_action_grant">Consenti accesso</string>
     <string name="config_action_grant_short">Concessione</string>
     <string name="config_action_grant_missing">Concedere autorizzazioni mancanti</string>
     <string name="config_toast_error">Errore: %1$s</string>
@@ -503,4 +503,16 @@
     <string name="webhooks_notify_all_hint">Notifica dopo ogni sincronizzazione.</string>
     <string name="webhooks_notify_failures_hint">Notifica dopo ogni sincronizzazione non riuscita.</string>
     <string name="webhooks_notify_recovery_hint">Notifica se fallisce. Notifica di nuovo al ripristino.</string>
+    <string name="webhooks_action_scan">Scansiona codice QR</string>
+    <string name="webhooks_scan_title">Scansiona codice QR</string>
+    <string name="webhooks_scan_hint">Inquadra il codice QR nella pagina dei dispositivi di Health Hub.</string>
+    <string name="webhooks_scan_permission">Serve l\'accesso alla fotocamera per scansionare il codice QR. L\'immagine della fotocamera resta su questo telefono.</string>
+    <string name="webhooks_scan_grant">Consenti fotocamera</string>
+    <string name="webhooks_scan_invalid">Questo codice QR non è un link webhook.</string>
+    <string name="webhooks_scan_added">Webhook aggiunto: %1$s</string>
+    <string name="webhooks_scan_enable_title">Attivare i tipi di dati?</string>
+    <string name="webhooks_scan_enable_body">Questo link invia questi tipi. Sono disattivati in «Cosa sincronizzare», quindi non viene inviato nulla per essi.</string>
+    <string name="webhooks_scan_enable_action">Attiva tutti</string>
+    <string name="webhooks_scan_enable_skip">Non ora</string>
+    <string name="webhooks_scan_enable_access">Attivato. Concedi l\'accesso a Health Connect in «Cosa sincronizzare».</string>
 </resources>

@@ -516,4 +516,16 @@
     <string name="webhooks_notify_all_hint">إشعار بعد كل مزامنة.</string>
     <string name="webhooks_notify_failures_hint">إشعار بعد كل مزامنة فاشلة.</string>
     <string name="webhooks_notify_recovery_hint">إشعار عند فشل المزامنة. إشعار آخر عند نجاحها.</string>
+    <string name="webhooks_action_scan">مسح رمز QR</string>
+    <string name="webhooks_scan_title">مسح رمز QR</string>
+    <string name="webhooks_scan_hint">وجّه الكاميرا نحو رمز QR في صفحة أجهزة Health Hub.</string>
+    <string name="webhooks_scan_permission">يلزم الوصول إلى الكاميرا لمسح رمز QR. تبقى صورة الكاميرا على هذا الهاتف.</string>
+    <string name="webhooks_scan_grant">السماح بالكاميرا</string>
+    <string name="webhooks_scan_invalid">رمز QR هذا ليس رابط webhook.</string>
+    <string name="webhooks_scan_added">تمت إضافة webhook: %1$s</string>
+    <string name="webhooks_scan_enable_title">تفعيل أنواع البيانات؟</string>
+    <string name="webhooks_scan_enable_body">يرسل هذا الرابط هذه الأنواع. هي متوقفة في «ما يتم مزامنته»، لذلك لا يُرسل شيء لها.</string>
+    <string name="webhooks_scan_enable_action">تفعيل الكل</string>
+    <string name="webhooks_scan_enable_skip">ليس الآن</string>
+    <string name="webhooks_scan_enable_access">تم التفعيل. امنح إذن الوصول إلى Health Connect في «ما يتم مزامنته».</string>
 </resources>

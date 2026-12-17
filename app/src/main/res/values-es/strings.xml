@@ -128,7 +128,7 @@
     <string name="manual_sync_confirm_title">¿Sincronizar ahora?</string>
     <string name="manual_sync_confirm_desc">Esto enviará inmediatamente sus datos de salud a todos los webhooks configurados.</string>
     <string name="manual_sync_btn">Sincronizar ahora</string>
-    <string name="action_ok">DE ACUERDO</string>
+    <string name="action_ok">Aceptar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="manual_sync_syncing">Sincronizando...</string>
     <string name="err_end_date_before_start">La fecha de finalización debe ser mayor o igual a la fecha de inicio.</string>
@@ -164,7 +164,7 @@
     <string name="webhooks_headers_action_add_title">Agregar encabezado</string>
     <string name="webhooks_headers_key_label">Llave</string>
     <string name="webhooks_headers_value_label">Valor</string>
-    <string name="action_save">Ahorrar</string>
+    <string name="action_save">Guardar</string>
     <string name="config_perms_checking">Comprobando permisos...</string>
     <string name="config_hc_not_found_title">Conexión de salud no encontrada</string>
     <string name="config_hc_not_found_desc">Se requiere Health Connect para sincronizar sus datos de salud con esta aplicación.</string>
@@ -177,7 +177,7 @@
     <string name="config_sync_mode_interval">Intervalo</string>
     <string name="config_sync_mode_scheduled">Programado</string>
     <string name="config_sync_interval_label">Intervalo (Minutos)</string>
-    <string name="config_action_update_interval">Intervalo de actualización</string>
+    <string name="config_action_update_interval">Guardar</string>
     <string name="config_toast_interval_saved">Intervalo guardado</string>
     <string name="config_toast_min_interval">Mínimo 15 minutos</string>
     <string name="config_action_add_schedule">Agregar hora programada</string>
@@ -205,9 +205,9 @@
     <string name="config_steps_resolution_daily">Diario</string>
     <string name="config_bg_perm_title">Se requiere permiso en segundo plano</string>
     <string name="config_bg_perm_desc">Para sincronizar datos automáticamente según un cronograma o intervalo, debe otorgar acceso a Health Connect para uso en segundo plano.</string>
-    <string name="config_action_grant_bg">Conceder permiso en segundo plano</string>
+    <string name="config_action_grant_bg">Permitir acceso en segundo plano</string>
     <string name="config_last_sync_title">Última sincronización</string>
-    <string name="config_action_grant">Conceder permiso</string>
+    <string name="config_action_grant">Permitir acceso</string>
     <string name="config_action_grant_short">Conceder</string>
     <string name="config_action_grant_missing">Conceder permisos faltantes</string>
     <string name="config_toast_error">Error: %1$s</string>
@@ -308,9 +308,9 @@
     <string name="logs_title">Registros de webhook</string>
     <string name="action_clear">Claro</string>
     <string name="logs_empty">Aún no hay registros</string>
-    <string name="logs_status_err">ERRAR</string>
-    <string name="nav_home">Hogar</string>
-    <string name="nav_webhooks">Ganchos web</string>
+    <string name="logs_status_err">ERR</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_webhooks">Webhooks</string>
     <string name="nav_logs">Registros</string>
     <string name="nav_about">Configuración</string>
     <string name="manual_sync_send_to">Enviar a</string>
@@ -503,4 +503,16 @@
     <string name="webhooks_notify_all_hint">Notificar tras cada sincronización.</string>
     <string name="webhooks_notify_failures_hint">Notificar tras cada sincronización fallida.</string>
     <string name="webhooks_notify_recovery_hint">Notificar si falla. Notificar de nuevo al recuperarse.</string>
+    <string name="webhooks_action_scan">Escanear código QR</string>
+    <string name="webhooks_scan_title">Escanear código QR</string>
+    <string name="webhooks_scan_hint">Apunta la cámara al código QR de la página de dispositivos de Health Hub.</string>
+    <string name="webhooks_scan_permission">Se necesita acceso a la cámara para escanear el código QR. La imagen de la cámara se queda en este teléfono.</string>
+    <string name="webhooks_scan_grant">Permitir cámara</string>
+    <string name="webhooks_scan_invalid">Este código QR no es un enlace de webhook.</string>
+    <string name="webhooks_scan_added">Webhook añadido: %1$s</string>
+    <string name="webhooks_scan_enable_title">¿Activar tipos de datos?</string>
+    <string name="webhooks_scan_enable_body">Este enlace envía estos tipos. Están desactivados en «Qué sincronizar», así que no se envía nada para ellos.</string>
+    <string name="webhooks_scan_enable_action">Activar todos</string>
+    <string name="webhooks_scan_enable_skip">Ahora no</string>
+    <string name="webhooks_scan_enable_access">Activado. Concede el acceso a Health Connect en «Qué sincronizar».</string>
 </resources>
