@@ -503,4 +503,16 @@
     <string name="webhooks_notify_all_hint">ஒவ்வொரு ஒத்திசைவுக்கும் பிறகு அறிவிக்கவும்.</string>
     <string name="webhooks_notify_failures_hint">தோல்வியடைந்த ஒவ்வொரு ஒத்திசைவுக்கும் பிறகு அறிவிக்கவும்.</string>
     <string name="webhooks_notify_recovery_hint">தோல்வியடைந்தால் அறிவிக்கவும். மீண்டும் வேலை செய்யும்போது மீண்டும் அறிவிக்கவும்.</string>
+    <string name="webhooks_action_scan">QR குறியீட்டை ஸ்கேன் செய்</string>
+    <string name="webhooks_scan_title">QR குறியீட்டை ஸ்கேன் செய்</string>
+    <string name="webhooks_scan_hint">Health Hub சாதனங்கள் பக்கத்தில் உள்ள QR குறியீட்டை நோக்கி கேமராவைக் காட்டவும்.</string>
+    <string name="webhooks_scan_permission">QR குறியீட்டை ஸ்கேன் செய்ய கேமரா அணுகல் தேவை. கேமரா படம் இந்த தொலைபேசியிலேயே இருக்கும்.</string>
+    <string name="webhooks_scan_grant">கேமராவை அனுமதி</string>
+    <string name="webhooks_scan_invalid">இந்த QR குறியீடு webhook இணைப்பு அல்ல.</string>
+    <string name="webhooks_scan_added">Webhook சேர்க்கப்பட்டது: %1$s</string>
+    <string name="webhooks_scan_enable_title">தரவு வகைகளை இயக்கவா?</string>
+    <string name="webhooks_scan_enable_body">இந்த இணைப்பு இந்த வகைகளை அனுப்பும். அவை «எதை ஒத்திசைப்பது» பகுதியில் அணைந்துள்ளதால், அவற்றுக்கு எதுவும் அனுப்பப்படாது.</string>
+    <string name="webhooks_scan_enable_action">அனைத்தையும் இயக்கு</string>
+    <string name="webhooks_scan_enable_skip">இப்போது வேண்டாம்</string>
+    <string name="webhooks_scan_enable_access">இயக்கப்பட்டது. «எதை ஒத்திசைப்பது» பகுதியில் Health Connect அணுகலை வழங்கவும்.</string>
 </resources>

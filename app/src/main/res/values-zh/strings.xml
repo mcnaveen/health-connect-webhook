@@ -503,4 +503,16 @@
     <string name="webhooks_notify_all_hint">每次同步后通知。</string>
     <string name="webhooks_notify_failures_hint">每次同步失败后通知。</string>
     <string name="webhooks_notify_recovery_hint">同步失败时通知。恢复正常时再通知一次。</string>
+    <string name="webhooks_action_scan">扫描二维码</string>
+    <string name="webhooks_scan_title">扫描二维码</string>
+    <string name="webhooks_scan_hint">将相机对准 Health Hub 设备页面上的二维码。</string>
+    <string name="webhooks_scan_permission">扫描二维码需要相机权限。相机画面只留在这部手机上。</string>
+    <string name="webhooks_scan_grant">允许使用相机</string>
+    <string name="webhooks_scan_invalid">此二维码不是 webhook 链接。</string>
+    <string name="webhooks_scan_added">已添加 webhook：%1$s</string>
+    <string name="webhooks_scan_enable_title">启用这些数据类型？</string>
+    <string name="webhooks_scan_enable_body">此链接会发送这些类型。它们在“同步内容”中已关闭，因此目前不会发送任何数据。</string>
+    <string name="webhooks_scan_enable_action">全部启用</string>
+    <string name="webhooks_scan_enable_skip">暂不</string>
+    <string name="webhooks_scan_enable_access">已启用。请在“同步内容”中授予 Health Connect 访问权限。</string>
 </resources>

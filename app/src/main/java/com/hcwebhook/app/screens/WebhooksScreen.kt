@@ -19,6 +19,11 @@ import androidx.compose.material.icons.filled.Webhook
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextAlign
 import com.hcwebhook.app.ui.AppSwitch
+import com.hcwebhook.app.ui.QrScanner
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.ui.graphics.Color
 import com.hcwebhook.app.ui.Group
 import com.hcwebhook.app.ui.IconBadge
 import com.hcwebhook.app.ui.theme.Mono
@@ -38,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import com.hcwebhook.app.R
 import com.hcwebhook.app.*
 import kotlinx.coroutines.Dispatchers
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.compose.ui.platform.LocalConfiguration
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -46,7 +53,7 @@ import org.json.JSONObject
 fun WebhooksScreen(onOpenNotificationsSettings: () -> Unit = {}) {
     val context = LocalContext.current
     val preferencesManager = remember { PreferencesManager(context) }
-    val globalEnabledTypes = remember { preferencesManager.getEnabledDataTypes().map { it.name }.toSet() }
+    var globalEnabledTypes by remember { mutableStateOf(preferencesManager.getEnabledDataTypes().map { it.name }.toSet()) }
     var globalNotificationConfigs by remember { mutableStateOf(preferencesManager.getNotificationConfigs()) }
     val appVersion = remember {
         try { context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown" }
@@ -100,13 +107,20 @@ fun WebhooksScreen(onOpenNotificationsSettings: () -> Unit = {}) {
             if (orphanedIds.isNotEmpty()) showUnlinkConfirm = true
         }
 
-        val hasUnsavedChanges by remember(editName, editUrl, editDeliveryFormat, editNotifyMode, currentHeaders, filterAll, selectedTypes, selectedNotificationIds) {
+        // Key/value typed but not yet added with "Add Header" still counts on save/test.
+        val effectiveHeaders = if (manageHeaders && newKey.isNotBlank() && newValue.isNotBlank()) {
+            currentHeaders + (newKey.trim() to newValue.trim())
+        } else {
+            currentHeaders
+        }
+
+        val hasUnsavedChanges by remember(editName, editUrl, editDeliveryFormat, editNotifyMode, effectiveHeaders, filterAll, selectedTypes, selectedNotificationIds) {
             derivedStateOf {
                 editName.trim() != config.name ||
                 editUrl.trim() != config.url ||
                 editDeliveryFormat != config.deliveryFormat ||
                 editNotifyMode != config.notifyMode ||
-                currentHeaders != config.headers ||
+                effectiveHeaders != config.headers ||
                 filterAll != (config.dataTypeFilter == null) ||
                 (!filterAll && selectedTypes != (config.dataTypeFilter ?: globalEnabledTypes)) ||
                 selectedNotificationIds != config.notificationConfigIds
@@ -607,7 +621,7 @@ fun WebhooksScreen(onOpenNotificationsSettings: () -> Unit = {}) {
                             testLoading = true
                             val testConfig = WebhookConfig(
                                 url = editUrl.trim(),
-                                headers = currentHeaders,
+                                headers = effectiveHeaders,
                                 isEnabled = true,
                                 deliveryFormat = editDeliveryFormat
                             )
@@ -708,7 +722,7 @@ fun WebhooksScreen(onOpenNotificationsSettings: () -> Unit = {}) {
                             list[capturedIndex] = webhookConfigs[capturedIndex].copy(
                                 name = editName.trim(),
                                 url = trimmedUrl,
-                                headers = currentHeaders,
+                                headers = effectiveHeaders,
                                 dataTypeFilter = newFilter,
                                 notificationConfigIds = selectedNotificationIds,
                                 deliveryFormat = editDeliveryFormat,
@@ -790,6 +804,84 @@ fun WebhooksScreen(onOpenNotificationsSettings: () -> Unit = {}) {
 
     // ── Main List ─────────────────────────────────────────────────────────────
     var showAddSheet by remember { mutableStateOf(false) }
+    var showScanner by remember { mutableStateOf(false) }
+    var pendingEnableTypes by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val mainScope = rememberCoroutineScope()
+    if (pendingEnableTypes.isNotEmpty()) {
+        val pendingTypes = HealthDataType.values().filter { it.name in pendingEnableTypes }
+        val dismissPending = { pendingEnableTypes = emptySet() }
+        ModalBottomSheet(onDismissRequest = dismissPending, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            Column(
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.webhooks_scan_enable_title), style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        stringResource(R.string.webhooks_scan_enable_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Column(
+                    modifier = Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.35f).dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    pendingTypes.forEach { type ->
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Icon(iconForDataType(type), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(type.nameResId), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = dismissPending, modifier = Modifier.weight(1f).height(48.dp)) {
+                        Text(stringResource(R.string.webhooks_scan_enable_skip))
+                    }
+                    Button(
+                        onClick = {
+                            val toEnable = pendingEnableTypes
+                            pendingEnableTypes = emptySet()
+                            val enabled = preferencesManager.getEnabledDataTypes() + pendingTypes
+                            preferencesManager.setEnabledDataTypes(enabled)
+                            globalEnabledTypes = enabled.map { it.name }.toSet()
+                            mainScope.launch {
+                                val granted = HealthConnectManager(context).getGrantedPermissions()
+                                val missingAccess = enabled.any { it.name in toEnable && HealthPermission.getReadPermission(it.recordClass) !in granted }
+                                if (missingAccess) {
+                                    Toast.makeText(context, context.getString(R.string.webhooks_scan_enable_access), Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        },
+                        modifier = Modifier.weight(1f).height(48.dp),
+                    ) { Text(stringResource(R.string.webhooks_scan_enable_action)) }
+                }
+            }
+        }
+    }
+    val handleScan: (String) -> Unit = { text ->
+        val link = WebhookLink.parse(text)
+        if (link == null) {
+            Toast.makeText(context, context.getString(R.string.webhooks_scan_invalid), Toast.LENGTH_SHORT).show()
+        } else {
+            webhookConfigs = webhookConfigs + link.toConfig()
+            Toast.makeText(context, context.getString(R.string.webhooks_scan_added, link.name.ifBlank { link.url }), Toast.LENGTH_SHORT).show()
+            val notEnabled = (link.types ?: emptySet()) - globalEnabledTypes
+            if (notEnabled.isNotEmpty()) pendingEnableTypes = notEnabled
+            showScanner = false
+            showAddSheet = false
+        }
+    }
+    if (showScanner) {
+        Dialog(onDismissRequest = { showScanner = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+            Surface(modifier = Modifier.fillMaxSize(), color = Color.Black) {
+                QrScanner(
+                    onResult = handleScan,
+                    onClose = { showScanner = false },
+                )
+            }
+        }
+    }
     if (showAddSheet) {
         ModalBottomSheet(onDismissRequest = { showAddSheet = false; newUrl = "" }) {
             Column(
@@ -797,15 +889,28 @@ fun WebhooksScreen(onOpenNotificationsSettings: () -> Unit = {}) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(stringResource(R.string.webhooks_action_add), style = MaterialTheme.typography.titleLarge)
-                OutlinedTextField(
-                    value = newUrl,
-                    onValueChange = { newUrl = it },
-                    label = { Text(stringResource(R.string.webhooks_new_url_label)) },
-                    placeholder = { Text("https://") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Bottom,
+                ) {
+                    OutlinedTextField(
+                        value = newUrl,
+                        onValueChange = { newUrl = it },
+                        label = { Text(stringResource(R.string.webhooks_new_url_label)) },
+                        placeholder = { Text("https://") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        modifier = Modifier.weight(1f),
+                        singleLine = true
+                    )
+                    FilledTonalIconButton(
+                        onClick = { showScanner = true },
+                        modifier = Modifier.size(56.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                    ) {
+                        Icon(Icons.Filled.QrCodeScanner, stringResource(R.string.webhooks_action_scan))
+                    }
+                }
                 Button(
                     onClick = {
                         if (newUrl.isNotBlank() && (newUrl.startsWith("http://") || newUrl.startsWith("https://"))) {

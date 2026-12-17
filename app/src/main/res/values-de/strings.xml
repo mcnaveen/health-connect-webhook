@@ -129,7 +129,7 @@
     <string name="manual_sync_confirm_desc">Dadurch werden Ihre Gesundheitsdaten sofort an alle konfigurierten Webhooks gesendet.</string>
     <string name="manual_sync_btn">Jetzt synchronisieren</string>
     <string name="action_ok">OK</string>
-    <string name="action_cancel">Stornieren</string>
+    <string name="action_cancel">Abbrechen</string>
     <string name="manual_sync_syncing">Synchronisierung...</string>
     <string name="err_end_date_before_start">Das Enddatum muss größer oder gleich dem Startdatum sein.</string>
     <string name="err_end_date_future">Das Enddatum darf nicht in der Zukunft liegen.</string>
@@ -177,7 +177,7 @@
     <string name="config_sync_mode_interval">Intervall</string>
     <string name="config_sync_mode_scheduled">Geplant</string>
     <string name="config_sync_interval_label">Intervall (Minuten)</string>
-    <string name="config_action_update_interval">Aktualisierungsintervall</string>
+    <string name="config_action_update_interval">Speichern</string>
     <string name="config_toast_interval_saved">Intervall gespeichert</string>
     <string name="config_toast_min_interval">Mindestens 15 Minuten</string>
     <string name="config_action_add_schedule">Fügen Sie eine geplante Zeit hinzu</string>
@@ -207,7 +207,7 @@
     <string name="config_bg_perm_desc">Um Daten automatisch nach einem Zeitplan oder in einem Intervall zu synchronisieren, müssen Sie Health Connect Zugriff für die Hintergrundnutzung gewähren.</string>
     <string name="config_action_grant_bg">Hintergrundberechtigung erteilen</string>
     <string name="config_last_sync_title">Letzte Synchronisierung</string>
-    <string name="config_action_grant">Erlaubnis erteilen</string>
+    <string name="config_action_grant">Zugriff erlauben</string>
     <string name="config_action_grant_short">Gewähren</string>
     <string name="config_action_grant_missing">Erteilen Sie fehlende Berechtigungen</string>
     <string name="config_toast_error">Fehler: %1$s</string>
@@ -309,7 +309,7 @@
     <string name="action_clear">Klar</string>
     <string name="logs_empty">Noch keine Protokolle</string>
     <string name="logs_status_err">ERR</string>
-    <string name="nav_home">Heim</string>
+    <string name="nav_home">Start</string>
     <string name="nav_webhooks">Webhooks</string>
     <string name="nav_logs">Protokolle</string>
     <string name="nav_about">Einstellungen</string>
@@ -503,4 +503,16 @@
     <string name="webhooks_notify_all_hint">Nach jedem Sync benachrichtigen.</string>
     <string name="webhooks_notify_failures_hint">Nach jedem fehlgeschlagenen Sync benachrichtigen.</string>
     <string name="webhooks_notify_recovery_hint">Bei Fehler benachrichtigen. Noch einmal, wenn es wieder geht.</string>
+    <string name="webhooks_action_scan">QR-Code scannen</string>
+    <string name="webhooks_scan_title">QR-Code scannen</string>
+    <string name="webhooks_scan_hint">Richte die Kamera auf den QR-Code auf deiner Health-Hub-Geräteseite.</string>
+    <string name="webhooks_scan_permission">Für das Scannen des QR-Codes ist Kamerazugriff nötig. Das Kamerabild bleibt auf diesem Telefon.</string>
+    <string name="webhooks_scan_grant">Kamera erlauben</string>
+    <string name="webhooks_scan_invalid">Dieser QR-Code ist kein Webhook-Link.</string>
+    <string name="webhooks_scan_added">Webhook hinzugefügt: %1$s</string>
+    <string name="webhooks_scan_enable_title">Datentypen aktivieren?</string>
+    <string name="webhooks_scan_enable_body">Dieser Link sendet diese Typen. Sie sind unter „Was synchronisiert wird“ aus, daher wird für sie nichts gesendet.</string>
+    <string name="webhooks_scan_enable_action">Alle aktivieren</string>
+    <string name="webhooks_scan_enable_skip">Nicht jetzt</string>
+    <string name="webhooks_scan_enable_access">Aktiviert. Erteile den Health-Connect-Zugriff unter „Was synchronisiert wird“.</string>
 </resources>

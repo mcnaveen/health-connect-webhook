@@ -128,7 +128,7 @@
     <string name="manual_sync_confirm_title">今すぐ同期しますか?</string>
     <string name="manual_sync_confirm_desc">これにより、構成されているすべての Webhook に健康データがすぐに送信されます。</string>
     <string name="manual_sync_btn">今すぐ同期</string>
-    <string name="action_ok">わかりました</string>
+    <string name="action_ok">OK</string>
     <string name="action_cancel">キャンセル</string>
     <string name="manual_sync_syncing">同期中...</string>
     <string name="err_end_date_before_start">終了日は開始日以降である必要があります。</string>
@@ -177,7 +177,7 @@
     <string name="config_sync_mode_interval">間隔</string>
     <string name="config_sync_mode_scheduled">予定されている</string>
     <string name="config_sync_interval_label">間隔 (分)</string>
-    <string name="config_action_update_interval">更新間隔</string>
+    <string name="config_action_update_interval">保存</string>
     <string name="config_toast_interval_saved">保存された間隔</string>
     <string name="config_toast_min_interval">最短15分</string>
     <string name="config_action_add_schedule">スケジュール時間を追加</string>
@@ -207,7 +207,7 @@
     <string name="config_bg_perm_desc">スケジュールまたは間隔でデータを自動的に同期するには、バックグラウンドで使用するためのヘルスコネクトへのアクセスを許可する必要があります。</string>
     <string name="config_action_grant_bg">バックグラウンド権限を付与する</string>
     <string name="config_last_sync_title">最終同期</string>
-    <string name="config_action_grant">許可を与える</string>
+    <string name="config_action_grant">アクセスを許可</string>
     <string name="config_action_grant_short">付与</string>
     <string name="config_action_grant_missing">不足している権限を付与する</string>
     <string name="config_toast_error">エラー: %1$s</string>
@@ -309,7 +309,7 @@
     <string name="action_clear">クリア</string>
     <string name="logs_empty">まだログがありません</string>
     <string name="logs_status_err">エラー</string>
-    <string name="nav_home">家</string>
+    <string name="nav_home">ホーム</string>
     <string name="nav_webhooks">Webhook</string>
     <string name="nav_logs">ログ</string>
     <string name="nav_about">設定</string>
@@ -503,4 +503,16 @@
     <string name="webhooks_notify_all_hint">同期のたびに通知します。</string>
     <string name="webhooks_notify_failures_hint">同期が失敗するたびに通知します。</string>
     <string name="webhooks_notify_recovery_hint">失敗したときに通知します。復旧したときにもう一度通知します。</string>
+    <string name="webhooks_action_scan">QR コードをスキャン</string>
+    <string name="webhooks_scan_title">QR コードをスキャン</string>
+    <string name="webhooks_scan_hint">Health Hub のデバイスページにある QR コードにカメラを向けてください。</string>
+    <string name="webhooks_scan_permission">QR コードをスキャンするにはカメラへのアクセスが必要です。カメラ映像はこの端末の外に出ません。</string>
+    <string name="webhooks_scan_grant">カメラを許可</string>
+    <string name="webhooks_scan_invalid">この QR コードは Webhook リンクではありません。</string>
+    <string name="webhooks_scan_added">Webhook を追加しました: %1$s</string>
+    <string name="webhooks_scan_enable_title">データタイプを有効にしますか？</string>
+    <string name="webhooks_scan_enable_body">このリンクはこれらのタイプを送信します。「同期する項目」でオフになっているため、現在は何も送信されません。</string>
+    <string name="webhooks_scan_enable_action">すべて有効にする</string>
+    <string name="webhooks_scan_enable_skip">今はしない</string>
+    <string name="webhooks_scan_enable_access">有効にしました。「同期する項目」で Health Connect へのアクセスを許可してください。</string>
 </resources>

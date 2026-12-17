@@ -12,6 +12,8 @@ composeBom = "2024.09.03"
 healthConnect = "1.1.0"
 workManager = "2.9.0"
 okhttp = "5.5.1"
+camerax = "1.4.2"
+zxing = "3.5.3"
 kotlinxSerialization = "1.6.3"
 appcompat = "1.6.1"
 splashScreen = "1.0.1"
@@ -41,6 +43,11 @@ androidx-material-icons-extended = { group = "androidx.compose.material", name =
 androidx-health-connect = { group = "androidx.health.connect", name = "connect-client", version.ref = "healthConnect" }
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workManager" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashScreen" }
+camerax-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
+camerax-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
+camerax-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
+camerax-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 feedbackjar-sdk = { group = "com.feedbackjar", name = "sdk", version.ref = "feedbackjar" }
