@@ -1,6 +1,7 @@
 package com.hcwebhook.app.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,15 +14,20 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Http
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hcwebhook.app.*
+import com.hcwebhook.app.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -91,17 +97,24 @@ fun NotificationsScreen(onBack: () -> Unit) {
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column {
-                                    Text(
-                                        text = config.providerType.displayName,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text = config.displayIdentifier,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                Row(
+                                    modifier = Modifier.weight(1f, fill = false),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    ProviderIcon(config.providerType)
+                                    Column {
+                                        Text(
+                                            text = config.providerType.displayName,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = config.displayIdentifier,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                                 Row {
                                     Switch(
@@ -143,6 +156,7 @@ fun NotificationsScreen(onBack: () -> Unit) {
                             ListItem(
                                 headlineContent = { Text(provider.displayName) },
                                 supportingContent = { Text(provider.description) },
+                                leadingContent = { ProviderIcon(provider) },
                                 modifier = Modifier.clickable {
                                     showProviderPicker = false
                                     editingConfig = NotificationConfig(providerType = provider)
@@ -176,10 +190,13 @@ fun NotificationsScreen(onBack: () -> Unit) {
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Text(
-                        "${config.providerType.displayName} Configuration",
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ProviderIcon(config.providerType)
+                        Text(
+                            "${config.providerType.displayName} Configuration",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
 
                     when (config.providerType) {
                         NotificationProviderType.GOTIFY -> {
@@ -423,5 +440,28 @@ fun NotificationsScreen(onBack: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** Brand icon for a provider. The five brand icons are small vector drawables. */
+@Composable
+private fun ProviderIcon(type: NotificationProviderType) {
+    val brand = when (type) {
+        NotificationProviderType.GOTIFY -> R.drawable.ic_provider_gotify
+        NotificationProviderType.NTFY -> R.drawable.ic_provider_ntfy
+        NotificationProviderType.TELEGRAM -> R.drawable.ic_provider_telegram
+        NotificationProviderType.DISCORD -> R.drawable.ic_provider_discord
+        NotificationProviderType.PUSHOVER -> R.drawable.ic_provider_pushover
+        else -> null
+    }
+    if (brand != null) {
+        Image(painterResource(brand), contentDescription = null, modifier = Modifier.size(32.dp), contentScale = ContentScale.Fit)
+    } else {
+        Icon(
+            if (type == NotificationProviderType.CUSTOM_HTTP) Icons.Filled.Http else Icons.Filled.Notifications,
+            contentDescription = null,
+            modifier = Modifier.size(32.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
