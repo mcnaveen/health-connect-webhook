@@ -50,6 +50,8 @@ android {
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
             }
+            // minSdk is 31, so the legacy JAR signature (v1, for Android 6 and older) is not needed.
+            enableV1Signing = false
         }
     }
 
